@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-16T20:04:30.667Z",
+  "chromium": "headless (Playwright channel chromium)",
+  "comments": 1500,
+  "batch": 50,
+  "medianOf3": {
+    "without": {
+      "runs": 3,
+      "comments": 1534,
+      "analyzed": 0,
+      "collapsed": 0,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3051,
+      "allAnalyzedMs": null,
+      "meanAssessMicros": null
+    },
+    "with": {
+      "runs": 3,
+      "comments": 1534,
+      "analyzed": 1534,
+      "collapsed": 961,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3161,
+      "allAnalyzedMs": 3296,
+      "meanAssessMicros": 258
+    }
+  },
+  "runs": [
+    {
+      "withExtension": false,
+      "comments": 1534,
+      "analyzed": 0,
+      "collapsed": 0,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3050,
+      "allAnalyzedMs": null,
+      "meanAssessMicros": null,
+      "pageHeapMB": 4.1
+    },
+    {
+      "withExtension": true,
+      "comments": 1534,
+      "analyzed": 1534,
+      "collapsed": 961,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3208,
+      "allAnalyzedMs": 3351,
+      "meanAssessMicros": 279,
+      "pageHeapMB": 9.6
+    },
+    {
+      "withExtension": false,
+      "comments": 1534,
+      "analyzed": 0,
+      "collapsed": 0,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3051,
+      "allAnalyzedMs": null,
+      "meanAssessMicros": null,
+      "pageHeapMB": 4.1
+    },
+    {
+      "withExtension": true,
+      "comments": 1534,
+      "analyzed": 1534,
+      "collapsed": 961,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3161,
+      "allAnalyzedMs": 3296,
+      "meanAssessMicros": 258,
+      "pageHeapMB": 14.5
+    },
+    {
+      "withExtension": false,
+      "comments": 1534,
+      "analyzed": 0,
+      "collapsed": 0,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3051,
+      "allAnalyzedMs": null,
+      "meanAssessMicros": null,
+      "pageHeapMB": 4.1
+    },
+    {
+      "withExtension": true,
+      "comments": 1534,
+      "analyzed": 1534,
+      "collapsed": 961,
+      "longTasks": 0,
+      "longTaskTotalMs": 0,
+      "longestTaskMs": 0,
+      "allInsertedMs": 3155,
+      "allAnalyzedMs": 3294,
+      "meanAssessMicros": 228,
+      "pageHeapMB": 14.8
+    }
+  ]
+}

@@ -51,7 +51,7 @@ async function run(withExtension) {
     analyzedAt = await p.evaluate(() => performance.now() - window.__start);
   }
   await sleep(1500);
-  const r = await p.evaluate(() => ({ long: window.__long, insertedMs: window.__inserted - window.__start, units: document.querySelectorAll("ytd-comment-view-model").length, seen: document.querySelectorAll("[data-signal-seen]").length, collapsed: document.querySelectorAll('[data-signal-state="collapse"]').length, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null }));
+  const r = await p.evaluate(() => ({ long: window.__long, insertedMs: window.__inserted - window.__start, units: document.querySelectorAll("ytd-comment-view-model").length, seen: document.querySelectorAll("[data-signal-seen]").length, collapsed: document.querySelectorAll('[data-signal-t="collapse"], [data-signal-t="remove"]').length, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null }));
   let status = null;
   if (ext) {
     const sw = context.serviceWorkers()[0];

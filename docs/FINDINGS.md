@@ -1,6 +1,6 @@
 # Signal: findings and milestone report
 
-Date: 2026-12-16. Everything below was run in a Linux cloud container with headless Chromium 158 driven by Playwright. Raw outputs are in `docs/evidence/` and `eval/results/`.
+Date: 2026-12-16. Sections M1–M5 are the phases of milestone 1; "Milestone 2" follows them. Everything below was run in a Linux cloud container with headless Chromium 158 driven by Playwright. Raw outputs are in `docs/evidence/` and `eval/results/`.
 
 **What was not possible here:** the container cannot reach live Reddit (HTTP 403, "blocked by network security") or YouTube (HTTP 429). So:
 
@@ -23,7 +23,8 @@ The selectors in `shared/adapters/` have not been checked against live markup. T
 | Upgrade keeps identity and preferences | Browser-tested (0.1.0 → 0.1.1) |
 | Privacy: no requests, works offline | Browser-tested |
 | Unkernel | Prototype ran; benchmarked; **recommendation: reject for now** |
-| Live-site validation | **Not done** (blocked from this environment) |
+| Live-site validation | Milestone 2: YouTube comments, navigation, network blocking and the reading view on live sites. Reddit and YouTube playback still **not done** (refused from this environment); see Milestone 2 |
+| Page transformation, ads, reading view | Milestone 2 below |
 
 ## M1: Inspection and the FeltKit gap
 
@@ -182,11 +183,99 @@ The ten questions:
 - Revisit if Signal ever needs a native tool with no browser build, and if Unkernel's per-call cost drops by two orders of magnitude.
 - Unkernel is not required by anything in Signal.
 
+## Milestone 2: page reconstruction and active removal
+
+Date: 2026-12-16. Same container and Chromium as above. Since milestone 1, live YouTube has become reachable some of
+the time. Watch pages were intermittently rate-limited (HTTP 429, Google "sorry" page), and YouTube would not play
+video to this browser ("Sign in to confirm you're not a bot", with or without Signal). Reddit still answers 403. I did
+not work around either refusal.
+
+### What changed
+
+| Area | Implementation | Evidence |
+|---|---|---|
+| Transformation engine (`shared/transform/transformer.ts`) | One engine for all sites. **remove** (low-value units, ads) and **collapse** (a note remains) use `display:none` and reclaim the space; **dim** is for uncertain items. When a comment has replies, only its own parts are hidden. Consecutive collapsed comments share one note. Show all, undo and per-item reveal are supported. The site's nodes are never deleted. A recycled element is detected (permalink or text change) and re-judged. | Browser tests: hidden comments measure 0 px; run note restores 3 at once; recycled element re-judged; 10 unrelated mutations cause 0 new assessments |
+| Eight categories (`policy.ts`, `schema.ts`) | ads, engagement bait, promotional, repetitive, duplicates, generic, AI-generated low-value, low-substance. Each can be switched on its own; low-substance is off by default. Only bait, promotional, repetitive, duplicates and AI are ever *removed* rather than collapsed, and only at high confidence. | Unit tests: categories independent; remove/collapse/dim by confidence |
+| Feedback | "Right call", "Wrongly filtered", "Useful" and restores are recorded locally. A rule is muted only when wrongly-filtered marks number at least 2 and outnumber right calls. Settings lists every muted rule with its counts and can switch it back on. | Browser test (corrections) and unit tests |
+| Ads in the page (adapters' `ads()`) | Found by the site's ad components and labels, never by what a post says. Nothing inside the video player is touched. On YouTube, `#player-ads` counts only when it has children, and the ads panel only when expanded. | Fixtures: 2 Reddit ads and 2 YouTube ads removed, in-player ad slot untouched, a comment naming three brands kept |
+| Ads on the network (`extension/rules/`, `shared/network/rules.ts`) | EasyList and EasyPrivacy converted to declarativeNetRequest static rulesets by `npm run build:rules`: 9,292 rules covering 97,303 domains plus 7,872 path rules and 1,399 exceptions. The rest of the lists (cosmetic, regex, `$csp`/`$redirect`) is not expressible and is left out. Rules switch off with Signal; a per-site switch adds a dynamic `allowAllRequests` rule. | `testMatchOutcome`: doubleclick, adsbygoogle and GA blocked; googlevideo, youtubei and Reddit's API not. Popup test: the per-site switch restores page ads and adds the allow rule |
+| Reading view (`shared/reader/`) | Mozilla Readability runs on a copy of the page, then an allowlist sanitiser. The result is shown in a shadow-root overlay labelled "reconstructed by Signal from this page, nothing added or reworded". Reddit threads get a discussion view: nested, with hidden comments folded under their reason. YouTube gets none, because cleaning in place keeps the player. On other sites, page.js is injected into that one tab on click (`activeTab`). | Fixtures: every paragraph verbatim; hostile markup (`javascript:`, `onerror`, `onclick`, iframe) neutralised; page DOM byte-identical with the view open |
+| Popup | Read / Hidden / Ads counts, Show everything, Undo last, per-site ads switch, Reading view, and a list of what is hidden on the page. | `evidence/popup.png`, browser test |
+
+Tests: 30 unit tests and 17 browser tests, all passing. The FeltKit patch now also covers network rulesets: `extension/rules/*.json` goes into `declarative_net_request`, and the validator checks rule ids, action types and Chrome's limits. FeltKit's own extension tests pass 34/34.
+
+### Live YouTube (`docs/evidence/live/`)
+
+The extension was loaded in Chromium against the real site. Each page was loaded with Signal on and again with it off as a baseline.
+
+- **Comments.** On *But what is a neural network?* Signal read 120 comments (60 more arrived on scrolling) and hid 4–8 across runs. On *Learn Python – Full Course* it read 100 and hid 2. Each hidden comment is listed with its reason. Almost all are check-ins ("9 years later, am i too late?"), template-bot praise ("The editing is well made This deserves recognition.") and bare reactions. One I could not verify: "this is my first introduction to machine learning…", removed as a repeat of an earlier comment. That is right only if the thread really held a copy, and I did not keep the thread to check. On a video reached from search (lIe7c0E-s_4), 17–18 of 35–36 comments were hidden. Every one was "Nice", "Thanks", emoji or a repeat of those.
+- **Following a link to another video** (in-site navigation) cleaned the new video's comments: 171–176 read, 1 hidden; 147 read, 6 hidden.
+- **Turning Signal off** restored every page in 12–84 ms.
+- **Network.** Each watch page had 6–9 requests blocked. The same hosts were contacted without Signal:
+  - `googleads.g.doubleclick.net/pagead/id`
+  - `static.doubleclick.net/instream/ad_status.js`
+  - `youtube.com/api/stats/qoe` (EasyPrivacy)
+
+  Search pages had 5 blocked. Blocking `api/stats/qoe` is a **risk to playback I could not test**: YouTube refused to play to this browser either way.
+- **Ads in the page: none were served.** No in-feed, search or companion ads appeared, logged out, on watch, search or home pages. So DOM ad removal on YouTube is **verified only on fixtures**. Ad labels left visible: 0 on every page, with and without Signal. That shows only that no labelled ads were served, not that Signal would catch them.
+- **Not tested live:** playback with Signal (refused by YouTube), in-player ads (none without playback), and Reddit (403).
+
+### Live reading view (`docs/evidence/live/reader-20261216-2000.txt`)
+
+| Page | Result |
+|---|---|
+| BBC News article | View opened; 30/30 blocks found word for word in the page; DOM unchanged. Requests blocked: 26 of 135 (doubleclick, googlesyndication, doubleverify, permutive, chartbeat, scorecardresearch and others) |
+| Ars Technica article | 85/85 blocks verbatim, 5 images, 15 links; DOM unchanged. Requests blocked: 13 of 63 (googletagservices, IMA SDK, adsafeprotected and others) |
+| Go blog post | 122/122 blocks verbatim; 1 request blocked (googletagmanager) |
+| Wikipedia | Refused this browser (HTTP 429), so no view |
+
+Readability keeps some of the page's furniture: BBC's "36 minutes ago" line, and Ars's "Help wanted" kicker. Both are verbatim from the page, so this is noise, not fabrication.
+
+### Live held-out set
+
+`eval/live-heldout.json` holds 120 live YouTube comments. They were labelled and committed (`2cbc42c`) **before** any tuning on live data. Engine 1.0 on that set: precision 100%, recall 21.1%.
+
+After tuning on a separate live development set (`eval/live-dev.json`, 60 comments), engine 1.1 scored:
+
+| Intensity | Precision | Recall | Useful comments hidden |
+|---|---|---|---|
+| Gentle | 71.4% | 52.6% | 0 (4 of the hidden were "review" items) |
+| Balanced | 68.4% | 68.4% | 1 ("Chatgpt suggested this course to me…") |
+| Strict | 60.7% | 89.5% | 1 |
+
+**This held-out run is not fully blind.** I saw the template-bot phrasing while labelling the held-out set, and the generic-praise phrases I added afterwards overlap with it. Read 52.6% as optimistic. An unseen thread will show the true number. On the original hand-written sets there are still no false positives at any intensity.
+
+### Performance
+
+Measured with `tests/browser/bench.mjs`, 1,534 comments inserted by infinite scroll, median of 3 runs (`evidence/bench-m2.json`):
+
+- 0 long tasks, against 0 without Signal.
+- 228–279 µs per comment, against about 110 µs in milestone 1. The added cost is the transformer, placements and category scoring.
+- Page heap 9.6–14.8 MB, against 4.1 MB without Signal.
+
+Live YouTube measured 352–513 µs per comment, including the first-batch DOM reads.
+
+### Ad report (as the spec asks)
+
+| Measure | YouTube (live) | Reddit | Fixtures |
+|---|---|---|---|
+| Ads removed from the page | 0 (none served) | not reachable | 2 of 2 on each site |
+| Ads seen but not identified | 0 visible ad labels left (none served) | — | 0 |
+| Requests blocked by the network rules | 5–9 per page (doubleclick ×3–4, `api/stats/qoe` ×2) | — | — |
+| False positives | none seen. On fixtures, a comment naming Synology, Dell and Proxmox is kept | — | 0 |
+| Site function affected | navigation and comments work; **playback untested** | — | in-player ad slot and play button untouched |
+
+Signal does not block every ad. It cannot touch ads inside YouTube's player. It does not apply cosmetic filters. Reddit's ad components are written from public markup, not seen live.
+
 ## What remains
 
-1. **Live-site validation, on a real profile.** Load `dist/extension` in your own Chrome and browse Reddit (new and old) and YouTube. Confirm three things: that the selectors in `shared/adapters/reddit.ts` and `youtube.ts` find comments, that collapse targets the comment body and not the replies, and how many useful comments get dimmed. I could not do this here. Until it is done, platform support is *implemented against reconstructed markup*, not verified.
-2. **A real-world labelled sample.** 50–100 live comments per platform labelled by someone other than me would give an unbiased precision and recall.
-3. **FeltKit upstream.** `--local` mode and the `--version` fix are a patch, not a release. `npm install` alone builds nothing until `scripts/feltkit-local.sh` runs. The `'wasm-unsafe-eval'` validator gap is reported here and not patched.
-4. **Non-English.** The rules are English. Other languages get structural signals only, at low confidence.
-5. **No local model.** None is needed for the current results. The contract allows one.
-6. **Not built:** X, LinkedIn and other adapters, as the spec required.
+1. **Live validation where this container is refused.** Run `node tests/live/acceptance.mjs reddit` and `node tests/live/acceptance.mjs youtube` on your own machine; they write a dated report to `docs/evidence/live/`. Three things are still unverified live:
+   - Reddit's comment and ad selectors;
+   - YouTube playback with `api/stats/qoe` blocked (if it breaks, drop that rule);
+   - YouTube in-feed and search ads, which need a page that serves them.
+2. **A blind live sample.** The held-out run above is contaminated. 50–100 comments from threads nobody has looked at would give an honest recall.
+3. **FeltKit upstream.** `--local`, the `--version` fix and network rulesets are still a patch (`docs/feltkit-local-mode.patch`). The `'wasm-unsafe-eval'` validator gap is reported and not patched.
+4. **Network rules are a subset.** 7,643 network entries (4,457 EasyList, 3,186 EasyPrivacy; cosmetic rules not counted) cannot be expressed in declarativeNetRequest and are dropped (counted in `extension/rules-sources.json`). The rulesets are a snapshot: refreshing them means running `npm run build:rules` and shipping a new version.
+5. **Non-English.** The rules are English. Other languages get structural signals only, at low confidence.
+6. **No local model.** None is needed for the current results. The contract allows one.
+7. **Not built:** other platforms (out of scope).
