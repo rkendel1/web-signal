@@ -1,0 +1,1082 @@
+{
+ "description": "Live YouTube comments, collected 2026-12-16 with headless Chromium (text only; authors dropped). A fixed sample per video: 30 top-level comments at even positions in the loaded list and 10 replies. Labelled by hand BEFORE any rule was written or tuned against live data; the dev video (jNQXAC9IVRw) is not in this set. Labels: filter = adds nothing for a reader (date rituals, one-word replies, generic praise only, template bots, off-platform pitches); keep = information, experience, questions, jokes; review = borderline (warm praise with a little content, short reactions).",
+ "threads": [
+  {
+   "id": "y1",
+   "platform": "youtube",
+   "title": "Learn Python - Full Course for Beginners [Tutorial]",
+   "source": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+   "collected": "2026-12-16",
+   "items": [
+    {
+     "id": "y1-00",
+     "label": "review",
+     "tags": [
+      "live",
+      "creator"
+     ],
+     "text": "Want more from Mike? He's starting a coding RPG/Bootcamp - https://simulator.dev/"
+    },
+    {
+     "id": "y1-01",
+     "label": "review",
+     "tags": [
+      "live",
+      "praise"
+     ],
+     "text": "This guy just sat 4 and a half hours recording on the same day to upload a free video. Man,  just thanks!"
+    },
+    {
+     "id": "y1-02",
+     "label": "filter",
+     "tags": [
+      "live",
+      "ritual"
+     ],
+     "text": "who's watching in 2026 after 7 years"
+    },
+    {
+     "id": "y1-03",
+     "label": "review",
+     "tags": [
+      "live",
+      "praise"
+     ],
+     "text": "What a legend, man sitting here talking for 4 hours straight and published the entire video for free"
+    },
+    {
+     "id": "y1-04",
+     "label": "keep",
+     "tags": [
+      "live",
+      "timestamp"
+     ],
+     "text": "27:13 day 1 \n52:17 day 2\n1:20:01 day 3\n2:20:10 day 4"
+    },
+    {
+     "id": "y1-05",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "This dude really taught me HTML, CSS, C++, R and Python. What a legend."
+    },
+    {
+     "id": "y1-06",
+     "label": "keep",
+     "tags": [
+      "live",
+      "experience"
+     ],
+     "text": "I started my professional journey 3 years back from this python series and today am a Data Science Trainer. All the credit goes to this guy for setting up the base so strong. Thankyou so much for sharing so valuable content for free. God bless you abundantly!"
+    },
+    {
+     "id": "y1-07",
+     "label": "review",
+     "tags": [
+      "live",
+      "praise"
+     ],
+     "text": "I can’t believe this has no ads, what a hero"
+    },
+    {
+     "id": "y1-08",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "All the dislikes are from Python teachers charging $100 an hour"
+    },
+    {
+     "id": "y1-09",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "this is the first step in my coding journey and i am here from chatgpt hope everyone who started their coding from this video be successful one day"
+    },
+    {
+     "id": "y1-10",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Chatgpt suggested this course to me and its 7years old. Thanks for the course. very intuitive"
+    },
+    {
+     "id": "y1-11",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "He is the guy who was smarter than his teachers back in school."
+    },
+    {
+     "id": "y1-12",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "use the ad time as your snack/bathroom break and let it play out to support this guy. this is free education!! :)"
+    },
+    {
+     "id": "y1-13",
+     "label": "keep",
+     "tags": [
+      "live",
+      "timestamp"
+     ],
+     "text": "Day 1 27:03\nDay 2 1:54:07\nDay 3 2:20:01\nDay 4 3:12:41\nDay 5 4:26:51\n\ncompleted this course."
+    },
+    {
+     "id": "y1-14",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "Something's wrong with this guy.  I can understand every word he says!"
+    },
+    {
+     "id": "y1-15",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "print('friends')\n\nconsole: Error. You have no friends"
+    },
+    {
+     "id": "y1-16",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "How to support people like him : let the ads play!"
+    },
+    {
+     "id": "y1-17",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "1:23:24 bro was a visionary"
+    },
+    {
+     "id": "y1-18",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "For those learning. Python now uses f-strings. So the updated way to code 23:00 would be \ncharacter_name = \"Bob\"\r\ncharacter_age = 28\r\nprint(f\"There once was a man named {character_name}\")\r\nprint(f\"{character_name} is {character_age} years old\")"
+    },
+    {
+     "id": "y1-19",
+     "label": "filter",
+     "tags": [
+      "live",
+      "ritual"
+     ],
+     "text": "Anyone in 2026 suggest by chatgpt ."
+    },
+    {
+     "id": "y1-20",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "You know this is legit because he has a NASA shirt on"
+    },
+    {
+     "id": "y1-21",
+     "label": "review",
+     "tags": [
+      "live",
+      "praise"
+     ],
+     "text": "Bro you're the chilliest guy i have ever seen, no tension just sitting on chair for 4 hours straight and just teaching damn bro u got my respect !"
+    },
+    {
+     "id": "y1-22",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "List name \"friends\"\nList content - characters from The Office\n\nAbsolute Madlad"
+    },
+    {
+     "id": "y1-23",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "An alternate way of building a guessing game ( 2:20:21)  with using only some variables  :\nsecret_word = \"giraffe\"\r\nguess = \"\"\r\nguess_count = 0\r\n\r\nwhile guess != secret_word and guess_count<=2:\r\n    guess = input(\"Enter Guess: \")\r\n    guess_count +=1\r\n    \r\nif guess == secret_word:\r\n    print(\"You Win!\")\r\nelse:\r\n    print(\"Out of guesses, You Lose!\")"
+    },
+    {
+     "id": "y1-24",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "Summary of Video below . Haven't watch entire video. Will update as I continue watching.\n\nString\n\n\\n new line\n.lower() to lower case\n.upper() to uppercase\n.isupper() boolean\n.islower() boolean\nlen(name) length of String\nname[0] returns character\nname.index[\"A\"] returns index\nname.replace(\"og\", \"new\")\n\nIntegers\n\nprint(str(number))\nnum%3 modular function\nabs(numbers) absolute function\npow(base,power)\nmax(8,9) return largest\nmin same\nround(3.7) rounds\nform math import * for following\nfloor(3.7) rounds down 3 in this case\nceil(3.7) rounds up 4 in this case\nsqrt(4) square root \n\nInput from user\n\nname = input(\"Enter name\")\nruns in console\nInput is on default a String\nint(input) makes input(String) into integers\nfloat(input) makes input(String) into float\nfloat is number with decimal\ninteger is whole number\n\nLists\n\nfriends= [\"one\",\"two\",\"three\"]\nCan be different types of data\nfriends[0] for first \nfriends[-1] for back of list\nnote back of list starts at negative one\nbut start of list starts at one\nfriends[1:3] grabs 1 and 2 NOT 3\nfirst parameter is first value to be included\nlast parameter is last value to be included\n\nList Function\n\nfriends.extend(new_list) adds two lists together\nfriends.append(\"new_item\") adds item to end of list\nfriends.insert(1,\"new_item\") adds new item at index position\nfriends.remove(\"remove_item\") remove items\nfriends.clear remove all items\nfriends.pop() delete last item\nfriends.index(\"item\") tells index of item\nif not in list error comes up\nfriends.count(\"item\") counts number of same item\nfriends.sort() sort alphabetic order or ascending order\nfriends.revers revers order of list\nfriends2 = friends.copy()\n\nTuples\n\nImmutable - unchangeable\ncoordinates = (1,2)\nDeclared using () not []-List\nCan create List of tuples\nWhere you can add tuples to list, but cant change tuple in list\n\nFunction\n\nstart function with def and then name\ndef sayhi():\nsayhi()\ndef sayhi(parameter): give function information\nsayhi(\"Ian\")\n\nReturn\n\ndef cube(num):\nreturn num*num*num\nprint(cube(num))\n\nIf statements\n\nif is_male:\n print(\"You are male\")\nelse:\n print(\"You are not male\")\n\nif is_male or is_tall:\n print(\"You are tall or male or both\")\nelse:\n print(\"You are neither\")\n\nif is_male and is_tall:\n print(\"You are tall and male\")\nelse:\n print(\"You are neither nor one of the two\")\n\n if is_male and is_tall:\n print()\nelif ismale and not(is_tall):\nprint()\nelse:\nprint()\n\nIf statements and comparisons\n\nif num1>=num2 and num1>=num3:\n return num1\nif dog==dog\n return \"same\"\nif num1 != num2 \nreturn \"not same\"\n\nnum1 = float(input(\"Number\"))\nforces user to type in number else error\n\nDictionary\n\nmonthConversion = {\n\"Jan\": \"January\",\n\"Feb\": \"Febuary\",\n\"Mar\":\"March\",\n} - creates dictionary\n\nprint(monthConversions.get(\"Jan\",\"Defualt value\"))\n-calls up dictionary value\n\nWhile loop\n\ni =10\nwhile i<=10: - condition\nprint(i)\ni +=1\n\nwith two conditions\nwhile first and not(second):\n\nfor loop\n\nfor letter in \"Word\":\nprint(letter)\n\nfor friend in friends:\nprint(friend)\n\nfor index in range(10): - not 10 \nprint(index)\n\nor for index in range(3,8) - between 3 and 8, not 8 \n\nExponent function\nprint(2**3) - is 2^3\n\n2D list and nested loops\n\nnumber_grid = [ -creating grid\n[1,2,3]\n[4.5.6]\n[7,8,9]\n[0]\n]\n\nprint(number_grid[0][0])\n\nfor row in numer_grid:\nfor col in row:\nprint(col)\n\nComments\n#Comment for self\n'''\nComment for self\n'''\n\nTry except\n\ntry:\n number:int(input(\"Enter a number: \"))\n print(number)\nexcept:\n print (\"Invalid input\")\n\nor \nexcept ZeroDivisionError:\nexcept ValueError\nor\nexcept ZeroDivision as err:\nprint(err)\n\nReading files\n\nemployee_file = open(\"file.txt\",\"r\") - read only\n\"w\" - write\n\"a\" - append (add information to end of file)\n\"r+\" - read and write\n\nemployee_file.readable()\nemployee_file.readline()\nemployee_file.read()\nemployee_file.readlines()[1]\n\n\n\nemployee_file.close()"
+    },
+    {
+     "id": "y1-25",
+     "label": "keep",
+     "tags": [
+      "live",
+      "experience"
+     ],
+     "text": "ah i remember learning this when this video was months old. This really helped me and advanced my journey as a programmer. I've been doing it for 7 years and advanced from a Python Programmer to a hardcore C++ developer. Many thanks and have a good day"
+    },
+    {
+     "id": "y1-26",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "No respect for anyone who diskliked that. He explaines everything clear, slow and precice. What can you want more then that."
+    },
+    {
+     "id": "y1-27",
+     "label": "review",
+     "tags": [
+      "live",
+      "ritual"
+     ],
+     "text": "Here in Feb 2026. Still a solid study course to learn Python, even though it was uploaded 7 years ago."
+    },
+    {
+     "id": "y1-28",
+     "label": "keep",
+     "tags": [
+      "live",
+      "experience"
+     ],
+     "text": "Man im 47 years old wondering where to start a course in python and found this..i really apreciate the time u invested in this it helps allot!!"
+    },
+    {
+     "id": "y1-29",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "️ Contents \n️ (0:00) Introduction\n️ (1:45) Installing Python & PyCharm\n️ (6:40) Setup & Hello World\n️ (10:23) Drawing a Shape\n️ (15:06) Variables & Data Types\n️ (27:03) Working With Strings\n️ (38:18) Working With Numbers\n️ (48:26) Getting Input From Users\n️ (52:37) Building a Basic Calculator\n️ (58:27) Mad Libs Game\n️ (1:03:10) Lists\n️ (1:10:44) List Functions\n️ (1:18:57) Tuples\n️ (1:24:15) Functions\n️ (1:34:11) Return Statement\n️ (1:40:06) If Statements\n️ (1:54:07) If Statements & Comparisons\n️ (2:00:37) Building a better Calculator\n️ (2:07:17) Dictionaries\n️ (2:14:13) While Loop\n️ (2:20:21) Building a Guessing Game\n️ (2:32:44) For Loops\n️ (2:41:20) Exponent Function\n️ (2:47:13) 2D Lists & Nested Loops\n️ (2:52:41) Building a Translator\n️ (3:00:18) Comments\n️ (3:04:17) Try / Except\n️ (3:12:41) Reading Files\n️ (3:21:26) Writing to Files\n️ (3:28:13) Modules & Pip\n️ (3:43:56) Classes & Objects\n️ (3:57:37) Building a Multiple Choice Quiz\n️ (4:08:28) Object Functions\n️ (4:12:37) Inheritance\n️ (4:20:43) Python Interpreter"
+    },
+    {
+     "id": "y1-30",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "what do I watch after this"
+    },
+    {
+     "id": "y1-31",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "promotional"
+     ],
+     "text": "@redhood1499  Welcome to the Python Updates Community."
+    },
+    {
+     "id": "y1-32",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@swallowedinthesea11  still 100x cheaper than average bootcanp"
+    },
+    {
+     "id": "y1-33",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@swallowedinthesea11  i did that to tho so i dont blame ya"
+    },
+    {
+     "id": "y1-34",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@businessorientedprogrammin4917  Can I ask you for help?"
+    },
+    {
+     "id": "y1-35",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "promotional",
+      "off-platform"
+     ],
+     "text": "@yusrahassan387 : Np, so you wanna ask your question here or do it on discord. If on discord do send me your user and id"
+    },
+    {
+     "id": "y1-36",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@businessorientedprogrammin4917  thanks! So I'm trying to create an automated clicker for an android phone in python I know on a computer you would usually use \"import pyautogui\" for this but this isn't compatible on android so my question is what do I use? I can't seem to find anything online so any help would be appreciated....btw I work on my phone as I don't have a computer (no android studio, visual studio)"
+    },
+    {
+     "id": "y1-37",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@qualityangeldutch  you can donate him check description"
+    },
+    {
+     "id": "y1-38",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@qualityangeldutch  Yes there is, you can donate on their website."
+    },
+    {
+     "id": "y1-39",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@qualityangeldutch  If you look in the description, there's an option to donate via credit card or paypal. I enjoyed the video a lot, too. Much better than college classes (y)"
+    }
+   ]
+  },
+  {
+   "id": "y2",
+   "platform": "youtube",
+   "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+   "source": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "collected": "2026-12-16",
+   "items": [
+    {
+     "id": "y2-00",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "My algebra teacher said that this was a link to the test answers"
+    },
+    {
+     "id": "y2-01",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Is everyone going to ignore the fact that Rick Astley looks like a twelve year old boy but has a uniquely deep voice?"
+    },
+    {
+     "id": "y2-02",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "One random fact: \nThis is the most copied link in history."
+    },
+    {
+     "id": "y2-03",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Ads saved me"
+    },
+    {
+     "id": "y2-04",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "I Rickrolled my entire school.\n\nI still smile bc of it"
+    },
+    {
+     "id": "y2-05",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "There's a reason this has over 600M views..."
+    },
+    {
+     "id": "y2-06",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "i told ai to make a CTA button on website and he added this link on the CTA button lol."
+    },
+    {
+     "id": "y2-07",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "i love how everyone just got summoned here now for the same reason"
+    },
+    {
+     "id": "y2-08",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "History class in 20 years: Internet culture, rickrolling"
+    },
+    {
+     "id": "y2-09",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "1980: lol i wonder what people will listen to in the future\n\n2021: never gonna give you up"
+    },
+    {
+     "id": "y2-10",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "I knew that QR code on doomsday ticket on Instagram was rick roll but I still clicked on it"
+    },
+    {
+     "id": "y2-11",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Deepseek Ablitered used this to test if my youtube downloader was working"
+    },
+    {
+     "id": "y2-12",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "#Simji,Im never trusting you ever again."
+    },
+    {
+     "id": "y2-13",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "He looks like a normal Teenager, But his Voice kills"
+    },
+    {
+     "id": "y2-14",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Just rickrolled my whole Spanish class with this presentation"
+    },
+    {
+     "id": "y2-15",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "This Song will be supported till the end of the world.\nEdit: Thx for the 1K like guys."
+    },
+    {
+     "id": "y2-16",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "NEXT GTA NEEDS A RICK ROLL"
+    },
+    {
+     "id": "y2-17",
+     "label": "review",
+     "tags": [
+      "live",
+      "ritual"
+     ],
+     "text": "8 years later. Even better"
+    },
+    {
+     "id": "y2-18",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Even when you’re being rickrolled, this song is still a banger 35 years later"
+    },
+    {
+     "id": "y2-19",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Happy April Fools"
+    },
+    {
+     "id": "y2-20",
+     "label": "filter",
+     "tags": [
+      "live",
+      "generic-praise"
+     ],
+     "text": "this music video is still going strong!"
+    },
+    {
+     "id": "y2-21",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I scan a movie ticket QR and yeah I am here now"
+    },
+    {
+     "id": "y2-22",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "My friend left his computer on a project he was doing for geography and on the last slide of his PowerPoint his little brother copy pasted a link to this song\nSo the time comes to present his project (he had no idea his brother put the video in). And when he got to the last slide, he clicked the link, and holy shit his teacher was so angry at him"
+    },
+    {
+     "id": "y2-23",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "discord age verification"
+    },
+    {
+     "id": "y2-24",
+     "label": "review",
+     "tags": [
+      "live",
+      "non-english"
+     ],
+     "text": "claroo rick rochito"
+    },
+    {
+     "id": "y2-25",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I am glad that so many people are rickrolling themselves just to hear this glorious song. I hope that this will never die."
+    },
+    {
+     "id": "y2-26",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Discord messages not available, you clicked on LEARN MORE"
+    },
+    {
+     "id": "y2-27",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "\"One small step of man, one giant leap of rickrolling\" - Rick Astley"
+    },
+    {
+     "id": "y2-28",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Now that's a lotta rick rolls, it feels like half of them are me lol"
+    },
+    {
+     "id": "y2-29",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Notice how 78% of views from this video were sent through direct URL.\n\nMan 78% of watchers got rick rolled."
+    },
+    {
+     "id": "y2-30",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "short",
+      "generic"
+     ],
+     "text": "Nice"
+    },
+    {
+     "id": "y2-31",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "short",
+      "generic"
+     ],
+     "text": "Nice"
+    },
+    {
+     "id": "y2-32",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "short",
+      "generic"
+     ],
+     "text": "@odditoddi6878 Nice"
+    },
+    {
+     "id": "y2-33",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "short",
+      "generic"
+     ],
+     "text": "Nice"
+    },
+    {
+     "id": "y2-34",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "empty"
+     ],
+     "text": "​ @РусланБолонов"
+    },
+    {
+     "id": "y2-35",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@РусланБолонов  good idea"
+    },
+    {
+     "id": "y2-36",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "​ @eboethrasher  Yes"
+    },
+    {
+     "id": "y2-37",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "ritual"
+     ],
+     "text": "​​ @neswhobruv873 hi after 6 years"
+    },
+    {
+     "id": "y2-38",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "ritual"
+     ],
+     "text": "​ @hasanceviz1360  Hi after 2 weeks."
+    },
+    {
+     "id": "y2-39",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "ritual"
+     ],
+     "text": "​ @A_Yum_Up  hi after 13 days"
+    }
+   ]
+  },
+  {
+   "id": "y3",
+   "platform": "youtube",
+   "title": "But what is a neural network? | Deep learning chapter 1",
+   "source": "https://www.youtube.com/watch?v=aircAruvnKk",
+   "collected": "2026-12-16",
+   "items": [
+    {
+     "id": "y3-00",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "Wait... it's all math?"
+    },
+    {
+     "id": "y3-01",
+     "label": "keep",
+     "tags": [
+      "live",
+      "humor"
+     ],
+     "text": "Bio teacher: what is a neuron?\nMe: a thing that holds a number between 0 and 1"
+    },
+    {
+     "id": "y3-02",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I'm literally experiencing the future of education right now, and this was posted 6 years ago"
+    },
+    {
+     "id": "y3-03",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "this is amazing. Im a cs major, and my cybersecurity professor has started teaching us about machine learning security without teaching any machine learning (i dont think he realizes that none of us have taken the ML class yet...). These videos are a lifesaver for catching me up to speed to actually understand what is going on"
+    },
+    {
+     "id": "y3-04",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Remember this video is 7 years old, and it was way ahead of it’s game. Great content and still relevant."
+    },
+    {
+     "id": "y3-05",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Around 2 years ago I was a sophomore statistics student and had no idea what deep learning is, until I met this video and 3b1b channel. His clear explanation of neural network and animations blew my mind. Since then I started my journey in machine learning. For a random reason I clicked onto this video again, and realized how long my journey in this field have been. This video really changed my life and I am really grateful about it."
+    },
+    {
+     "id": "y3-06",
+     "label": "review",
+     "tags": [
+      "live",
+      "ritual"
+     ],
+     "text": "I suddenly noticed this was made SEVEN years ago."
+    },
+    {
+     "id": "y3-07",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "It’s wild to look back. At that time, 13,002 parameters felt like a massive milestone. But now? Even a 'tiny' model like Qwen 0.8B makes that number look microscopic. Our definition of 'large' has completely changed."
+    },
+    {
+     "id": "y3-08",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "Is anyone else nominating this series for the \"Distill Prize for Clarity\" in 2019? I really think he deserves it, excellent visualizations."
+    },
+    {
+     "id": "y3-09",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "No ads, no sponsors, no yapping, just the video itself."
+    },
+    {
+     "id": "y3-10",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "3Blue1Brown\n\"Sigmoid Squishification Function\": 11:23\nMost brilliantly named function I have ever heard named. Absolutely brilliant. The merger of the technical with the simple with a double alliteration for easy memory."
+    },
+    {
+     "id": "y3-11",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I clicked out of curiosity and stayed because it was awesome."
+    },
+    {
+     "id": "y3-12",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "This is my very first time commenting on a YouTube video, and it's just to say: This is the best explanation of anything ever."
+    },
+    {
+     "id": "y3-13",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "this is my first introduction to machine learning and I watched this only twice to get it, really goes to show how good of a teacher this guy is, the effort he puts in is nothing short of amazing !"
+    },
+    {
+     "id": "y3-14",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "Another reason to be mentioned on why ReLU is used instead of Sigmoid is simply the fact that it calculates a lot simpler (obviously cutting negative values vs. exponential operations). Plus another important issue of the σ function is it's gradient which is always below .25. Since modern networks tend to have multiple layers and because multiplying multiple values < 1 quickly becom really small (vanish) networks with a larger number of layers won't train when using Sigmoid.\n\nAnd as always, amazing video, animation and explaination!"
+    },
+    {
+     "id": "y3-15",
+     "label": "filter",
+     "tags": [
+      "live",
+      "template"
+     ],
+     "text": "The way you present is well made I will definitely recommend this."
+    },
+    {
+     "id": "y3-16",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Neural networks is a topic I've wanted an intuitive understanding of for a while. 3b1b has the most intuitive explanations on YouTube.\n\nThis video could not be any better."
+    },
+    {
+     "id": "y3-17",
+     "label": "filter",
+     "tags": [
+      "live",
+      "template"
+     ],
+     "text": "The way you present is worth sharing This deserves recognition."
+    },
+    {
+     "id": "y3-18",
+     "label": "filter",
+     "tags": [
+      "live",
+      "generic-praise"
+     ],
+     "text": "Fantastic visualized learning!"
+    },
+    {
+     "id": "y3-19",
+     "label": "filter",
+     "tags": [
+      "live",
+      "template"
+     ],
+     "text": "The way you present is clear and easy to follow I really appreciate the effort."
+    },
+    {
+     "id": "y3-20",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "not only is your content extremely helpful in terms of learning complex concepts, but your thoughtful creation of every element — from the overall progression of ideas down to the smallest jokes or teaching points embedded in graphics — is deeply inspiring. Thank you, 3b1b"
+    },
+    {
+     "id": "y3-21",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I am amazed, this videos is 8 years old and so beautifully explained. This guy is something else."
+    },
+    {
+     "id": "y3-22",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "\"Some libraries optimize the heck out of matrix multiplication\"  :D So true!"
+    },
+    {
+     "id": "y3-23",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "man the production value on your videos are insanely good"
+    },
+    {
+     "id": "y3-24",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "I just love the way the concepts of neural networks are explained in this video. After watching it, you feel like you have an idea about the \"building blocks\" of a neural network. Since I'm new to the topic, it's hard to judge whether crucial things are left out or over-simplified, but I feel it's a great introduction to the topic. Thanks a lot for sharing this!"
+    },
+    {
+     "id": "y3-25",
+     "label": "keep",
+     "tags": [
+      "live",
+      "technical"
+     ],
+     "text": "The term \"squishification function\" really drove the point home for me regarding what these functions were meant to do."
+    },
+    {
+     "id": "y3-26",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I feel like i just found the vein of gold in the messy mine that is YouTube"
+    },
+    {
+     "id": "y3-27",
+     "label": "filter",
+     "tags": [
+      "live",
+      "generic-praise"
+     ],
+     "text": "amasing explanation!!\ngood job on breaking down each part and the images really help to visualize and  understand them.\njust an awsome job"
+    },
+    {
+     "id": "y3-28",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "The way this channel turns complex math into something visually intuitive is insane… this is how education should be done"
+    },
+    {
+     "id": "y3-29",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "i can´t believe how happy i felt when i read the title of this video. i was literally with the mouth open for a while"
+    },
+    {
+     "id": "y3-30",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply",
+      "humor"
+     ],
+     "text": "always has been"
+    },
+    {
+     "id": "y3-31",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "Always has been. Math is the language of the Universe"
+    },
+    {
+     "id": "y3-32",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply",
+      "short"
+     ],
+     "text": "​ @setonixI lol"
+    },
+    {
+     "id": "y3-33",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply",
+      "disagreement"
+     ],
+     "text": "@ikennaokoro7894  I love the irony of how philosophical this comment is lol. Does the fact that we created the numbers mean that the maths itself was created? We created the notation yes. We created the language to talk about the concepts, but did we create or discover the concepts themselves? Say we find an advanced alien civilization. Will their maths be fundamentally different? Their notation obviously will be different. The focus of their maths will be different (as in what they teach their kids, what they find useful and what they believe are random curiosities... etc), but will the maths knowledge itself be different? Say we translate absolutely everything they have into our notations or wise versa, then compare the two corpuses of maths. How dissimilar will it be? If we find that they're completely different ways of describing the universe, we have a clear cut answer. Maths is created not discovered. But say we find that they're eerily similar. What does that mean? Maybe it's just a coincidence. So say we find a hundred different alien civilization and do the work to compare and the result's still the same. Ok we conclude that everyone seems to end up with the same way of describing the universe. But what does that mean? That it isn't created? Maybe. Or maybe it's just the convergent evolution of the synthetic creation of maths because we're all describing the same universe...\n\n I'm not going down the entire rabbit hole. I tend to agree that it's created and not discovered, but the question itself is still a philosophical one without an objective answer imo."
+    },
+    {
+     "id": "y3-34",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "Can't believe people used to joke about these things"
+    },
+    {
+     "id": "y3-35",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@aayushashok  It's a joke about doctors' prescriptions often being unreadable messy scribbles of \"text\" (that don't even resemble text at all).\n\nI don't know if you all commenting really got that."
+    },
+    {
+     "id": "y3-36",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "People will go to Mars before that happen haha"
+    },
+    {
+     "id": "y3-37",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@nehemiahwilliams80  PERFECT comment thank you, Nehemiah"
+    },
+    {
+     "id": "y3-38",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@kummer45 's comment is a hyperbolic expression of appreciation. Precision is not necessary. It speaks to intensity of appreciation, not precision of assessment."
+    },
+    {
+     "id": "y3-39",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "I used this thread to train my algorithm on how to troll"
+    }
+   ]
+  }
+ ]
+}

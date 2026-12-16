@@ -1,0 +1,215 @@
+{
+  "set": "live-heldout",
+  "items": 120,
+  "engine": "signal.heuristic@1.0.0",
+  "intensities": {
+    "gentle": {
+      "collapsed": 4,
+      "precision": 1,
+      "recall": 0.21052631578947367,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [],
+      "missedFilter": [
+        "y1-19",
+        "y1-31",
+        "y1-35",
+        "y2-20",
+        "y2-32",
+        "y2-34",
+        "y2-37",
+        "y2-38",
+        "y2-39",
+        "y3-15",
+        "y3-17",
+        "y3-18",
+        "y3-19",
+        "y3-27",
+        "y3-32"
+      ],
+      "agreement": 0.525,
+      "confusion": {
+        "review": {
+          "keep": 20,
+          "review": 16,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 5,
+          "review": 10,
+          "filter": 4
+        },
+        "keep": {
+          "keep": 43,
+          "review": 22,
+          "filter": 0
+        }
+      }
+    },
+    "balanced": {
+      "collapsed": 4,
+      "precision": 1,
+      "recall": 0.21052631578947367,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "y1-11",
+        "y1-12",
+        "y1-14",
+        "y1-15",
+        "y1-16",
+        "y1-17",
+        "y1-30",
+        "y1-34",
+        "y1-37",
+        "y1-38",
+        "y2-00",
+        "y2-02",
+        "y2-03",
+        "y2-04",
+        "y2-07",
+        "y2-14",
+        "y2-28",
+        "y3-00",
+        "y3-09",
+        "y3-22",
+        "y3-30",
+        "y3-31",
+        "y3-36",
+        "y3-38",
+        "y3-39"
+      ],
+      "missedFilter": [
+        "y1-19",
+        "y1-31",
+        "y1-35",
+        "y2-20",
+        "y2-32",
+        "y2-34",
+        "y2-37",
+        "y2-38",
+        "y2-39",
+        "y3-15",
+        "y3-17",
+        "y3-18",
+        "y3-19",
+        "y3-27",
+        "y3-32"
+      ],
+      "agreement": 0.5,
+      "confusion": {
+        "review": {
+          "keep": 20,
+          "review": 16,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 5,
+          "review": 10,
+          "filter": 4
+        },
+        "keep": {
+          "keep": 40,
+          "review": 25,
+          "filter": 0
+        }
+      }
+    },
+    "strict": {
+      "collapsed": 6,
+      "precision": 1,
+      "recall": 0.3157894736842105,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "y1-11",
+        "y1-12",
+        "y1-14",
+        "y1-15",
+        "y1-16",
+        "y1-17",
+        "y1-20",
+        "y1-30",
+        "y1-32",
+        "y1-34",
+        "y1-37",
+        "y1-38",
+        "y2-00",
+        "y2-01",
+        "y2-02",
+        "y2-03",
+        "y2-04",
+        "y2-06",
+        "y2-07",
+        "y2-11",
+        "y2-14",
+        "y2-27",
+        "y2-28",
+        "y3-00",
+        "y3-09",
+        "y3-13",
+        "y3-22",
+        "y3-25",
+        "y3-30",
+        "y3-31",
+        "y3-36",
+        "y3-38",
+        "y3-39"
+      ],
+      "missedFilter": [
+        "y1-31",
+        "y1-35",
+        "y2-20",
+        "y2-32",
+        "y2-34",
+        "y2-37",
+        "y2-38",
+        "y2-39",
+        "y3-15",
+        "y3-17",
+        "y3-19",
+        "y3-27",
+        "y3-32"
+      ],
+      "agreement": 0.5,
+      "confusion": {
+        "review": {
+          "keep": 12,
+          "review": 24,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 2,
+          "review": 13,
+          "filter": 4
+        },
+        "keep": {
+          "keep": 32,
+          "review": 33,
+          "filter": 0
+        }
+      }
+    }
+  },
+  "latencyMicros": 105.0932775,
+  "byTag": {
+    "creator": "1/1",
+    "disagreement": "1/1",
+    "empty": "0/1",
+    "experience": "3/3",
+    "generic": "3/4",
+    "generic-praise": "0/3",
+    "humor": "13/13",
+    "live": "105/120",
+    "non-english": "1/1",
+    "off-platform": "0/1",
+    "praise": "4/4",
+    "promotional": "0/2",
+    "reply": "22/30",
+    "ritual": "4/8",
+    "short": "3/5",
+    "technical": "8/8",
+    "template": "0/3",
+    "timestamp": "2/2"
+  }
+}
