@@ -2,6 +2,7 @@
 import { pageAccess } from "@feltdb/feltkit/extension";
 import { adapterFor, SUPPORTED_ORIGINS } from "../shared/adapters/index.ts";
 import type { PageStatus } from "../shared/runtime/page-runtime.ts";
+import type { ReaderReply } from "../extension/page.ts";
 
 interface TabsChrome {
   tabs: {
@@ -9,6 +10,7 @@ interface TabsChrome {
     sendMessage(tabId: number, message: unknown): Promise<unknown>;
     reload(tabId: number): Promise<void>;
   };
+  scripting: { executeScript(x: { target: { tabId: number }; files: string[] }): Promise<unknown> };
 }
 const chrome = (): TabsChrome => (globalThis as unknown as { chrome: TabsChrome }).chrome;
 
@@ -46,6 +48,27 @@ export async function showAllInPage(tab: ActiveTab, on: boolean): Promise<void> 
 
 export async function undoInPage(tab: ActiveTab): Promise<void> {
   await chrome().tabs.sendMessage(tab.id, { type: "signal.undo" }).catch(() => undefined);
+}
+
+/**
+ * Opens or closes the reading view in the tab. Where Signal's page script is not running (any site but Reddit and
+ * YouTube), it is injected into this one tab now: the browser allows that because the person clicked in the popup
+ * (activeTab), and it gives no lasting access to the site.
+ */
+export async function toggleReader(tab: ActiveTab): Promise<ReaderReply> {
+  const send = async () => (await chrome().tabs.sendMessage(tab.id, { type: "signal.reader" })) as ReaderReply | undefined;
+  try {
+    const r = await send();
+    if (r) return r;
+  } catch {
+    // no page script in this tab yet
+  }
+  try {
+    await chrome().scripting.executeScript({ target: { tabId: tab.id }, files: ["page.js"] });
+    return (await send()) ?? { open: false, why: "The page did not answer." };
+  } catch {
+    return { open: false, why: "The browser does not let extensions read this page." };
+  }
 }
 
 export const reloadTab = (tab: ActiveTab): Promise<void> => chrome().tabs.reload(tab.id);

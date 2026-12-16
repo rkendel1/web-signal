@@ -14,8 +14,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { youtubeThreads } from "./fixtures.mjs";
-import { launch, pageStatus, preparedExtension, REDDIT_URL, rmrf, sleep, states, YOUTUBE_URL, YOUTUBE_URL_2 } from "./harness.mjs";
+import { ARTICLE_PARAGRAPHS, youtubeThreads } from "./fixtures.mjs";
+import { ARTICLE_URL, launch, pageStatus, preparedExtension, REDDIT_URL, rmrf, sleep, states, YOUTUBE_URL, YOUTUBE_URL_2 } from "./harness.mjs";
 
 const extension = preparedExtension();
 const profile = mkdtempSync(join(tmpdir(), "signal-profile-"));
@@ -42,8 +42,16 @@ const ads = (page) => page.$$eval("[data-ad]", (els) => Object.fromEntries(els.m
 const summary = (page) => page.$eval("[data-signal-summary]", (h) => h.shadowRoot.querySelector(".text").textContent);
 const summaryButton = (page, name) => page.locator("[data-signal-summary]").locator("button", { hasText: name });
 
-/** The popup, opened as its own unfocused window so the fixture tab stays the last-focused window's active tab. */
-async function openPopup() {
+/**
+ * The popup, opened as its own unfocused window so the fixture tab stays the last-focused window's active tab. A
+ * person opens it from the window they are in: that window is focused first (an earlier popup may have had focus).
+ */
+async function openPopup(page) {
+  if (page) await browser.worker.evaluate(async (url) => {
+    const [tab] = await chrome.tabs.query({ url });
+    await chrome.windows.update(tab.windowId, { focused: true });
+    await chrome.tabs.update(tab.id, { active: true });
+  }, page.url());
   const pagePromise = browser.context.waitForEvent("page");
   await browser.worker.evaluate(() => chrome.windows.create({ url: chrome.runtime.getURL("popup.html"), type: "popup", focused: false, width: 380, height: 700 }));
   const popup = await pagePromise;
@@ -250,7 +258,7 @@ test("popup: counts, show everything, undo, per-site ads switch (page and networ
   await page.goto(YOUTUBE_URL);
   await settle(page);
   await page.bringToFront();
-  const popup = await openPopup();
+  const popup = await openPopup(page);
   await popup.waitForSelector(".stats", { timeout: 8000 });
   const stats = await popup.$$eval(".stats dd", (d) => d.map((x) => Number(x.textContent)));
   assert.deepEqual(stats, [14, 8, 3], "read, hidden, ads");
@@ -302,6 +310,102 @@ test("popup: counts, show everything, undo, per-site ads switch (page and networ
   await popup.waitForSelector('button:has-text("Resume now")');
   await popup.click('button:has-text("Resume now")');
   await page.waitForFunction(() => document.querySelectorAll("[data-signal-t]").length >= 10, null, { timeout: 3000 });
+  await popup.close();
+  await page.close();
+});
+
+const norm = (t) => t.replace(/\s+/g, " ").trim();
+const readerView = (page) =>
+  page.evaluate(() => {
+    const host = document.querySelector("[data-signal-reader]");
+    if (!host) return null;
+    const r = host.shadowRoot;
+    return {
+      kind: host.getAttribute("data-signal-reader"),
+      label: r.querySelector(".bar .label").textContent,
+      title: r.querySelector("h1")?.textContent,
+      meta: r.querySelector(".meta")?.textContent,
+      text: r.querySelector("main").textContent,
+      links: [...r.querySelectorAll("main a")].map((a) => a.getAttribute("href")),
+      images: [...r.querySelectorAll("main img")].map((i) => i.getAttribute("src")),
+      unsafe: r.querySelectorAll("main script, main form, main input, main iframe, main [onclick], main [style]:not(.c):not(details)").length,
+      comments: [...r.querySelectorAll("main .c")].map((c) => ({ key: c.dataset.key, hidden: c.tagName === "DETAILS", open: c.open === true, indent: parseInt(c.style.marginLeft) || 0, text: c.textContent })),
+    };
+  });
+
+test("reading view, any site: the article alone, verbatim, labelled as reconstructed; the page itself is untouched", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(ARTICLE_URL);
+  await sleep(800);
+  await page.evaluate(() => (window.__pwned = null)); // the page's own hostile markup has run in the page by now
+  const original = await page.evaluate(() => document.body.innerHTML);
+  await page.bringToFront();
+  const popup = await openPopup(page);
+  await popup.waitForSelector('.reader button:has-text("Reading view")', { timeout: 8000 });
+  assert.match(await popup.textContent(".site"), /Signal cleans Reddit and YouTube/);
+  await popup.click('.reader button:has-text("Reading view")');
+  await page.waitForSelector("[data-signal-reader]", { timeout: 5000 });
+  const v = await readerView(page);
+  assert.equal(v.kind, "article");
+  assert.match(v.label, /reconstructed by Signal from this page, nothing added or reworded/);
+  assert.equal(v.title, "Eastside library reopens with a new reading room");
+  assert.match(v.meta, /Lena Marsh/);
+  assert.match(v.meta, /Riverside Gazette/);
+  for (const p of ARTICLE_PARAGRAPHS) assert.ok(norm(v.text).includes(norm(p)), `paragraph kept word for word: ${p.slice(0, 40)}`);
+  assert.ok(v.links.includes("https://news.example.org/grants/historic-preservation"), "links kept, made absolute");
+  assert.ok(v.images.includes("https://news.example.org/img/eastside-roof.jpg"), "images kept");
+  for (const chrome of ["Advertisement", "Refinance today", "Most read", "Sign up", "We use cookies", "Hearing aids"]) assert.ok(!v.text.includes(chrome), `left out: ${chrome}`);
+  assert.equal(v.unsafe, 0, "no scripts, forms, frames, handlers or inline styles copied");
+  assert.ok(v.text.includes("the annual report"), "hostile markup's text is kept");
+  assert.ok(v.links.every((h) => /^https:\/\//.test(h)), `only http(s) links: ${v.links.join(" ")}`);
+  assert.equal(await page.evaluate(() => [...document.querySelector("[data-signal-reader]").shadowRoot.querySelectorAll("*")].some((e) => [...e.attributes].some((a) => a.name.startsWith("on")))), false, "no event handlers");
+  assert.equal(await page.evaluate(() => window.__pwned ?? null), null, "nothing in the page's content ran in the view");
+  assert.equal(await page.evaluate(() => document.body.innerHTML), original, "the page underneath is exactly as it was");
+  // (After the comparison: Playwright's screenshot itself sets style="" on inputs to hide the caret.)
+  await page.screenshot({ path: process.env.SIGNAL_SHOTS ? join(process.env.SIGNAL_SHOTS, "reader-article.png") : join(tmpdir(), "signal-reader-article.png") });
+  await page.keyboard.press("Escape");
+  assert.equal(await page.$("[data-signal-reader]"), null, "Escape returns to the original");
+  await popup.close();
+  await page.close();
+});
+
+test("discussion view on a Reddit thread: the thread's nesting, low-value comments folded under their reason, no ads", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(REDDIT_URL);
+  await settle(page);
+  const ids = await page.$$eval("shreddit-comment[data-eval]", (els) => Object.fromEntries(els.map((e) => [e.getAttribute("data-eval"), `reddit:${e.getAttribute("thingid")}`])));
+  const s = await states(page);
+  await page.bringToFront();
+  const popup = await openPopup(page);
+  await popup.click('.reader button:has-text("Reading view")');
+  await page.waitForSelector('[data-signal-reader="discussion"]', { timeout: 5000 });
+  const v = await readerView(page);
+  assert.match(v.label, /Discussion view · reconstructed by Signal/);
+  assert.equal(v.comments.length, Object.keys(ids).length, "every comment, in the page's order");
+  const byId = Object.fromEntries(Object.entries(ids).map(([id, key]) => [id, v.comments.find((c) => c.key === key)]));
+  for (const x of s.filter((x) => x.id in ids)) {
+    assert.equal(byId[x.id].hidden, x.hidden, `${x.id}: folded in the view exactly when hidden on the page`);
+    if (x.hidden) assert.match(byId[x.id].text, /hidden by Signal \(/);
+    assert.equal(byId[x.id].open, false);
+  }
+  assert.ok(byId["t1-04"].indent > byId["t1-03"].indent, "a reply is indented under its parent");
+  assert.ok(!/Promoted|Sponsored/.test(v.text), "the ads are not in the view");
+  await page.screenshot({ path: process.env.SIGNAL_SHOTS ? join(process.env.SIGNAL_SHOTS, "reader-discussion.png") : join(tmpdir(), "signal-reader-discussion.png") });
+  await page.evaluate(() => [...document.querySelector("[data-signal-reader]").shadowRoot.querySelectorAll("button")].find((b) => b.textContent === "Back to the original").click());
+  assert.equal(await page.$("[data-signal-reader]"), null);
+  assert.equal((await states(page)).filter((x) => x.hidden).length, s.filter((x) => x.hidden).length, "the cleaned page is as it was");
+  await popup.close();
+  await page.close();
+});
+
+test("no reading view on YouTube: the page is cleaned in place so the player keeps working", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(YOUTUBE_URL);
+  await settle(page, 500);
+  await page.bringToFront();
+  const popup = await openPopup(page);
+  await popup.waitForSelector(".stats", { timeout: 8000 });
+  assert.equal(await popup.locator(".reader button").count(), 0);
   await popup.close();
   await page.close();
 });

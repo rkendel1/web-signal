@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReaderReply } from "../extension/page.ts";
 import type { PageStatus } from "../shared/runtime/page-runtime.ts";
 import { syncNetworkRules } from "../shared/network/rules.ts";
 import { exportPreferences, importPreferences, ruleFeedback, siteState, undoCorrection } from "../shared/settings/preferences.ts";
 import { CATEGORIES, INTENSITIES, type Category, type CorrectionVerdict, type Intensity, type Preferences } from "../shared/settings/schema.ts";
 import { loadPreferences, onPreferencesChanged, resetPreferences, savePreferences } from "../shared/settings/store.ts";
-import { activeTab, allowSupportedSites, allowedOrigins, hasAccess, pageStatus, reloadTab, removeSiteAccess, revealInPage, showAllInPage, undoInPage, type ActiveTab } from "./browser";
+import { activeTab, allowSupportedSites, allowedOrigins, hasAccess, pageStatus, reloadTab, removeSiteAccess, revealInPage, showAllInPage, toggleReader, undoInPage, type ActiveTab } from "./browser";
 
 const INTENSITY_TEXT: Record<Intensity, { label: string; hint: string }> = {
   gentle: { label: "Gentle", hint: "Only clear noise is tucked away." },
@@ -100,6 +101,21 @@ export function App() {
   );
 }
 
+/** The reading view: the page's article, or a Reddit thread's discussion, on its own. Not offered on YouTube. */
+function Reader(p: { tab: ActiveTab; reading: boolean }) {
+  const [reply, setReply] = useState<ReaderReply | null>(null);
+  if (/(^|\.)youtube\.com$/.test(p.tab.url.hostname)) return null;
+  const open = reply ? reply.open : p.reading;
+  return (
+    <div className="reader">
+      <button type="button" aria-pressed={open} onClick={() => void toggleReader(p.tab).then(setReply)}>
+        {open ? "Close reading view" : "Reading view"}
+      </button>
+      {reply?.why && <p className="fine">{reply.why}</p>}
+    </div>
+  );
+}
+
 function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: ActiveTab | null; access: boolean | null; status: PageStatus | null; refresh: () => Promise<void>; openSettings: () => void }) {
   const { prefs, save, tab, access, status } = p;
   const host = tab?.url.host ?? "";
@@ -116,7 +132,7 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
     <>
       <section className="card site" aria-live="polite">
         {!tab?.platform ? (
-          <p className="muted">Signal works on Reddit and YouTube. Open a discussion there and it will quietly tidy up.</p>
+          <p className="muted">Signal cleans Reddit and YouTube. Open a discussion there and it will quietly tidy up.</p>
         ) : access === false ? (
           <>
             <p>
@@ -172,6 +188,7 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
             </button>
           </>
         )}
+        {tab && <Reader tab={tab} reading={status?.reading === true} />}
       </section>
 
       <section className="card">

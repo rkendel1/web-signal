@@ -11,6 +11,7 @@
  * looks only at units not yet taken in, never re-reads the page; each unit is assessed once (cached by id and text);
  * an engine that fails or is slow leaves the content exactly as it was.
  */
+import { copyOf, type DiscussionContent } from "../reader/content.ts";
 import { heuristicEngine } from "../analysis/heuristic.ts";
 import { hash } from "../analysis/text.ts";
 import { decide, type Decision } from "../analysis/policy.ts";
@@ -50,6 +51,8 @@ export interface PageStatus {
   dimmed: number;
   adsRemoved: number;
   showingAll: boolean;
+  /** Whether Signal's reading view is open over the page (set by the page script). */
+  reading?: boolean;
   /** What Signal changed on this page, most recent first. */
   changes: RestoreListItem[];
   engine: string;
@@ -111,7 +114,7 @@ export class PageRuntime {
     }, { rootMargin: "1200px 0px" });
     this.observer = new MutationObserver((records) => {
       // Signal's own changes (attributes, its notes) do not need a scan.
-      if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every((n) => n.nodeType === 1 && (n as Element).hasAttribute?.("data-signal-mark")))) return;
+      if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every((n) => n.nodeType === 1 && ((n as Element).hasAttribute?.("data-signal-mark") || (n as Element).hasAttribute?.("data-signal-reader"))))) return;
       this.scheduleScan();
     });
     this.observer.observe(this.doc.documentElement, { childList: true, subtree: true });
@@ -164,6 +167,45 @@ export class PageRuntime {
     const key = this.transformer.undo();
     if (key) this.transformer.slotOf(key)?.scrollIntoView({ block: "center", behavior: "smooth" });
     return key;
+  }
+
+  /**
+   * The discussion on this page as Signal tracks it, for the reading view: in page order, nested as on the page, each
+   * comment's own content copied (never reworded), and the ones Signal hid marked with the reason. Null when this page
+   * is not a single discussion (a feed, or a video page, which is cleaned in place so the player keeps working).
+   */
+  discussion(): DiscussionContent | null {
+    if (this.adapter.id !== "reddit") return null;
+    const units = [...this.tracked.values()].filter((t) => t.unit.element.isConnected);
+    const post = units.find((t) => t.unit.item.kind === "post" && t.unit.placement.hasReplies());
+    const comments = units.filter((t) => t.unit.item.kind === "comment" || t.unit.item.kind === "reply");
+    if (!post || !comments.length) return null;
+    comments.sort((a, b) => (a.unit.element.compareDocumentPosition(b.unit.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const elements = new Set(comments.map((t) => t.unit.element));
+    const depthOf = (el: Element): number => {
+      let d = 0;
+      for (let p = el.parentElement; p; p = p.parentElement) if (elements.has(p as HTMLElement)) d++;
+      return d;
+    };
+    const postBody = post.unit.placement.own[0];
+    return {
+      kind: "discussion",
+      title: post.unit.item.text.split("\n")[0] || document.title,
+      source: location.href,
+      post: { author: post.unit.item.author ?? null, body: postBody ? copyOf(postBody, this.doc) : null },
+      comments: comments.map((t) => {
+        const transform = this.transformer.transformOf(t.key);
+        const hidden = transform === "remove" || transform === "collapse";
+        return {
+          key: t.key,
+          author: t.unit.item.author ?? null,
+          depth: depthOf(t.unit.element),
+          body: copyOf(t.unit.body, this.doc),
+          hidden: hidden ? (t.decision?.reasons[0] ?? t.decision?.summary ?? "low value") : null,
+          softened: transform === "dim",
+        };
+      }),
+    };
   }
 
   // ── Scanning ───────────────────────────────────────────────────────────────

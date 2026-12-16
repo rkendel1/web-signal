@@ -97,3 +97,44 @@ export function youtubePage(threadId = "t4", videoId = "aircAruvnKk") {
     setTimeout(() => more.forEach((html) => document.querySelector("#comments #contents").insertAdjacentHTML("beforeend", html)), 1200);
   </script></body></html>`;
 }
+
+/**
+ * A news article page as many sites build one: navigation, a cookie banner, ads between paragraphs, a sidebar of
+ * related links, a newsletter form and a footer around the article itself. Fictional site and text.
+ */
+export const ARTICLE_PARAGRAPHS = [
+  "The Eastside branch library reopened on Saturday after an eighteen-month renovation that replaced its leaking roof, added a second-floor reading room and moved the children's section away from the busy street entrance.",
+  "Library director Amara Okafor said the building had been closed since a storm in early 2025 damaged the original 1962 roof beyond repair. Contractors found that the steel trusses were sound, which allowed the city to keep the building's distinctive folded roofline rather than demolish it.",
+  "The renovation cost 4.2 million, of which 1.1 million came from a state historic preservation grant. The remainder was drawn from a bond measure voters approved in 2023 for repairs to libraries, pools and recreation centres.",
+  "Inside, the most visible change is light. Clerestory windows that had been boarded over since the 1980s were reopened, and the new reading room upstairs looks out over the park through a wall of glass facing north, which the architects chose so that readers would not have direct sun on their pages.",
+  "Staff also rebuilt the branch's maker space. It now has two laser cutters, a recording booth and a small darkroom, and it will be open on weekday evenings for people who complete a one-hour safety session, which is free.",
+  "Not everything is finished. The elevator is waiting on a part, so the second floor is reachable only by stairs until at least next month; staff will bring any book or item downstairs on request in the meantime.",
+  "Opening hours return to the pre-closure schedule: ten to eight on weekdays and ten to five on Saturdays. The branch remains closed on Sundays, though Okafor said the library board will consider Sunday hours across the system in its spring budget.",
+];
+export function articlePage() {
+  const body = ARTICLE_PARAGRAPHS.map((p, i) =>
+    `<p>${esc(p).replace("state historic preservation grant", '<a href="/grants/historic-preservation">state historic preservation grant</a>')}</p>` +
+    (i === 1 ? `<figure><img src="/img/eastside-roof.jpg" alt="The folded roof of the Eastside branch" width="800" height="450"><figcaption>The 1962 folded roof was kept.</figcaption></figure>` : "") +
+    (i === 2 ? `<div class="ad-slot" data-fixture="ad"><span>Advertisement</span><a href="https://ads.example.net/click?id=9">Refinance today: rates from 3.9%</a></div>` : "") +
+    (i === 5 ? `<p>Details are on the <a href="javascript:window.__pwned='link'">branch page</a><img src="/x.gif" onerror="window.__pwned='img'"> and in <span style="color:red" onclick="window.__pwned='click'">the annual report</span>.<iframe src="https://news.example.org/embed"></iframe></p>` : "") +
+    (i === 4 ? `<aside class="inline-related"><h4>Read more</h4><a href="/news/pool-closures">Pools to close for summer repairs</a></aside>` : ""),
+  ).join("\n");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Eastside library reopens with a new reading room | Riverside Gazette</title>
+  <meta property="og:site_name" content="Riverside Gazette"><meta name="author" content="Lena Marsh">
+  <meta property="article:published_time" content="2026-11-28T09:30:00Z"></head><body>
+  <div id="cookie-banner" data-fixture="chrome">We use cookies. <button>Accept all</button></div>
+  <header data-fixture="chrome"><nav><a href="/">Home</a> <a href="/news">News</a> <a href="/sports">Sports</a> <a href="/opinion">Opinion</a> <a href="/subscribe">Subscribe</a></nav></header>
+  <div class="layout">
+    <main><article>
+      <h1>Eastside library reopens with a new reading room</h1>
+      <p class="byline">By <a rel="author" href="/staff/lena-marsh">Lena Marsh</a> · <time datetime="2026-11-28T09:30:00Z">November 28, 2026</time></p>
+      <div class="article-body">${body}</div>
+    </article></main>
+    <aside class="sidebar" data-fixture="chrome"><h3>Most read</h3><ol><li><a href="/a">Council delays vote on bike lanes</a></li><li><a href="/b">High school team wins regional final</a></li><li><a href="/c">Where to find the best dumplings downtown</a></li></ol>
+      <div class="ad-slot" data-fixture="ad"><span>Advertisement</span><a href="https://ads.example.net/click?id=10">Hearing aids at half price</a></div></aside>
+  </div>
+  <form class="newsletter" data-fixture="chrome"><label>Get the morning briefing <input type="email"></label><button>Sign up</button></form>
+  <footer data-fixture="chrome">© Riverside Gazette · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+  <script>window.__articleScriptRan = true;</script>
+  </body></html>`;
+}

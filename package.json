@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "description": "Signal: a free browser extension that filters low-value content on Reddit and YouTube, locally.",
   "type": "module",
-  "engines": { "node": ">=26" },
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "build:rules": "node scripts/build-network-rules.mjs",
     "build:extension": "feltkit target:browser-extension --local --surface popup",
@@ -16,6 +18,7 @@
   },
   "dependencies": {
     "@feltdb/feltkit": "0.6.8",
+    "@mozilla/readability": "^0.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
