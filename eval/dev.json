@@ -1,0 +1,75 @@
+{
+  "about": "DEV set: used while building and tuning heuristics. Separate threads and wording from eval/test.json. Hand-authored; same labelling rules.",
+  "threads": [
+    {
+      "id": "d1", "platform": "reddit",
+      "title": "My sourdough starter smells like nail polish remover. Is it dead?",
+      "body": "",
+      "items": [
+        { "id": "d1-01", "label": "keep", "tags": ["technical"], "text": "Not dead, hungry. The acetone smell is the yeast producing ethyl acetate when it runs out of food. Feed it at 1:5:5 twice a day for a couple of days and it'll go back to smelling sour." },
+        { "id": "d1-02", "label": "filter", "tags": ["generic-praise"], "text": "Great post! Very helpful." },
+        { "id": "d1-03", "label": "keep", "tags": ["experience"], "text": "Mine did this every summer. Moving it to the fridge between bakes fixed it." },
+        { "id": "d1-04", "label": "filter", "tags": ["ai-slop"], "text": "Great question! Sourdough starters can be quite finicky, and it's important to remember that every starter is unique. Factors such as temperature, flour type, and feeding schedule can all play a role. Don't give up — with a little patience and care, your starter will thrive! Happy baking! 🍞" },
+        { "id": "d1-05", "label": "review", "tags": ["humor", "short"], "text": "it's not dead it's just resting" },
+        { "id": "d1-06", "label": "filter", "tags": ["empty-agreement"], "text": "Same" },
+        { "id": "d1-07", "label": "keep", "tags": ["question"], "text": "What flour are you feeding it? Rye makes it much more active." }
+      ]
+    },
+    {
+      "id": "d2", "platform": "youtube",
+      "title": "I built a mechanical keyboard from scratch",
+      "body": "",
+      "items": [
+        { "id": "d2-01", "label": "filter", "tags": ["generic-praise"], "text": "Awesome video bro" },
+        { "id": "d2-02", "label": "filter", "tags": ["generic-praise"], "text": "So cool! 😍" },
+        { "id": "d2-03", "label": "filter", "tags": ["engagement-bait"], "text": "Like this comment if you want a part 2 👇" },
+        { "id": "d2-04", "label": "keep", "tags": ["timestamp", "technical"], "text": "At 8:15 you flux the diode legs after soldering. Do it before, the joints at 9:02 look cold because the flux had already burned off." },
+        { "id": "d2-05", "label": "keep", "tags": ["question"], "text": "What switches are those? They sound like Gateron Oil Kings but the stems look different." },
+        { "id": "d2-06", "label": "filter", "tags": ["ai-slop"], "text": "This is truly an incredible build! Your attention to detail and craftsmanship are absolutely remarkable. It's inspiring to see such passion and dedication. Keep up the amazing work and thank you for sharing this journey with us! 🙌" },
+        { "id": "d2-07", "label": "filter", "tags": ["spam"], "text": "Get 20% off custom keycaps with code KEYS20 at keebdealz, link in my channel 🔥🔥" },
+        { "id": "d2-08", "label": "filter", "tags": ["spam", "duplicate"], "text": "Get 20% off custom keycaps with code KEYS20 at keebdealz, link in my channel 🔥🔥🔥" },
+        { "id": "d2-09", "label": "keep", "tags": ["humor"], "text": "My wife watching me spend $400 and 30 hours to make something that does exactly what my $20 keyboard does" },
+        { "id": "d2-10", "label": "filter", "tags": ["engagement-bait"], "text": "Who else is watching this at 3am? 😂" }
+      ]
+    },
+    {
+      "id": "d3", "platform": "reddit",
+      "title": "Is it worth learning Kubernetes for a small team of 4?",
+      "body": "",
+      "items": [
+        { "id": "d3-01", "label": "keep", "tags": ["technical", "disagreement"], "text": "For 4 people, no. You'll spend a third of your time operating the cluster. A couple of VMs with docker compose, or a PaaS like Fly or Render, gets you 90% of the value. Revisit at 15 engineers or when you have more than ~10 services." },
+        { "id": "d3-02", "label": "keep", "tags": ["experience"], "text": "We did it with 5 people in 2022. Regretted it for a year, then it paid off once we had 30 services. If you don't expect to grow fast, skip it." },
+        { "id": "d3-03", "label": "filter", "tags": ["ai-slop"], "text": "Kubernetes is a powerful tool that can bring many benefits to teams of all sizes. However, it's important to consider factors such as complexity, learning curve, and operational overhead. Ultimately, the decision depends on your team's specific needs and goals. I hope this helps!" },
+        { "id": "d3-04", "label": "keep", "tags": ["ai-useful"], "text": "Quick decision checklist:\n\n1. Do you run more than 8-10 long-lived services? If not, compose is enough.\n2. Does anyone already know k8s well? Without one person who does, incidents will hurt.\n3. Do you need autoscaling across nodes? Most small teams don't.\n4. Is a managed option (GKE Autopilot, EKS Fargate) in budget? It removes most of the node work.\n\nTwo or more 'no' answers means wait." },
+        { "id": "d3-05", "label": "review", "tags": ["short"], "text": "nah" },
+        { "id": "d3-06", "label": "filter", "tags": ["engagement-bait"], "text": "Hot take: anyone still using Kubernetes in 2026 is a dinosaur. Fight me. 🔥" }
+      ]
+    },
+    {
+      "id": "d4", "platform": "youtube",
+      "title": "Lofi beats to study to - 24/7",
+      "body": "",
+      "items": [
+        { "id": "d4-01", "label": "filter", "tags": ["generic-praise"], "text": "Love this ❤️" },
+        { "id": "d4-02", "label": "filter", "tags": ["generic-praise", "duplicate"], "text": "love this ❤️❤️❤️" },
+        { "id": "d4-03", "label": "keep", "tags": ["experience"], "text": "Passed my bar exam yesterday. This stream was on for every single study session for 6 months. Thank you." },
+        { "id": "d4-04", "label": "filter", "tags": ["engagement-bait"], "text": "Whoever is reading this, I hope you have an amazing day ❤️ Like so others see it" },
+        { "id": "d4-05", "label": "keep", "tags": ["non-english"], "text": "Je l'écoute tous les soirs pour réviser, ça m'aide vraiment à me concentrer pendant plus d'une heure sans regarder mon téléphone." },
+        { "id": "d4-06", "label": "filter", "tags": ["non-english", "generic-praise"], "text": "Muy bueno 👍" }
+      ]
+    },
+    {
+      "id": "d5", "platform": "reddit",
+      "title": "What's the best way to learn a language as an adult?",
+      "body": "",
+      "items": [
+        { "id": "d5-01", "label": "keep", "tags": ["evidence"], "text": "Comprehensible input. Krashen's research and basically every polyglot I know agrees: listen and read a lot of material you understand about 90% of. I went from zero to B2 Spanish in 18 months with podcasts like Dreaming Spanish (they have levels) plus 15 minutes of Anki a day." },
+        { "id": "d5-02", "label": "filter", "tags": ["ai-slop"], "text": "Learning a language as an adult is an exciting and rewarding journey! Here are some tips:\n\n1. **Practice consistently** – Consistency is key.\n2. **Immerse yourself** – Surround yourself with the language.\n3. **Don't be afraid to make mistakes** – Mistakes are part of learning.\n\nRemember, everyone learns differently, so find what works best for you. Good luck! 🌍" },
+        { "id": "d5-03", "label": "keep", "tags": ["disagreement"], "text": "Input is great but I'd argue you need to start speaking earlier than most input-only people say. I did 2000 hours of listening and still froze in conversation until I got a weekly tutor on italki." },
+        { "id": "d5-04", "label": "filter", "tags": ["empty-agreement"], "text": "Great advice, thanks!" },
+        { "id": "d5-05", "label": "keep", "tags": ["humor"], "text": "Marry someone whose parents don't speak English. Worked for me, highly stressful, 10/10." },
+        { "id": "d5-06", "label": "filter", "tags": ["spam"], "text": "I teach languages online! DM me for a free trial lesson 😊" }
+      ]
+    }
+  ]
+}

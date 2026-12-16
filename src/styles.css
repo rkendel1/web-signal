@@ -1,0 +1,70 @@
+:root {
+  color-scheme: light dark;
+  --paper: #fbfaf7;
+  --card: #ffffff;
+  --ink: #1f2a28;
+  --soft: #66736f;
+  --line: #e4e8e4;
+  --accent: #2f6f66;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6f0ed;
+  --danger: #a4452f;
+  font: 13.5px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1a;
+    --card: #1c2422;
+    --ink: #e2ebe8;
+    --soft: #97a6a2;
+    --line: #2b3633;
+    --accent: #7cc4b8;
+    --accent-ink: #10201d;
+    --accent-soft: #23332f;
+    --danger: #e08b75;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+.popup { width: 352px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 4px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; letter-spacing: 0.01em; color: var(--ink); }
+.brand svg { color: var(--accent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; }
+.card p { margin: 0 0 8px; }
+.card p:last-child { margin-bottom: 0; }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); margin: 0 0 8px; }
+h3 { font-size: 12px; font-weight: 600; color: var(--soft); margin: 12px 0 6px; }
+.muted { color: var(--soft); }
+.fine { color: var(--soft); font-size: 12px; margin: 6px 0 0; }
+button { font: inherit; color: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: transparent; padding: 6px 11px; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.quiet { color: var(--soft); }
+button.danger { color: var(--danger); }
+button.link { border: 0; padding: 2px 4px; color: var(--accent); font-weight: 600; }
+.switch { width: 38px; height: 22px; padding: 2px; border-radius: 999px; background: var(--line); border: 0; position: relative; transition: background 0.15s; flex: none; }
+.switch span { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform 0.15s; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"] span { transform: translateX(16px); }
+.site-line { display: flex; align-items: center; gap: 7px; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); flex: none; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 0; }
+.stats div { background: var(--accent-soft); border-radius: 10px; padding: 7px 9px; }
+.stats dt { font-size: 11px; color: var(--soft); }
+.stats dd { margin: 0; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.segmented button { border: 0; padding: 6px 0; color: var(--soft); }
+.segmented button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.row-between { display: flex; justify-content: space-between; align-items: baseline; }
+.hidden-list, .plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hidden-list li, .plain li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; }
+.excerpt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reason { grid-column: 1; color: var(--soft); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden-list li button, .plain li button { grid-column: 2; grid-row: 1 / span 2; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; }
+.setting + .setting { border-top: 1px solid var(--line); }
+footer { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+footer .fine { margin: 0; }
+.settings { display: flex; flex-direction: column; gap: 10px; }

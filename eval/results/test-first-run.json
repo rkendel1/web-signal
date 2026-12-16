@@ -1,0 +1,154 @@
+{
+  "set": "test",
+  "items": 90,
+  "engine": "signal.heuristic@1.0.0",
+  "intensities": {
+    "gentle": {
+      "collapsed": 30,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [],
+      "missedFilter": [
+        "t1-03",
+        "t2-02",
+        "t5-01",
+        "t8-05",
+        "t9-07",
+        "t10-03"
+      ],
+      "agreement": 0.8666666666666667,
+      "confusion": {
+        "keep": {
+          "keep": 40,
+          "review": 6,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 5,
+          "filter": 31
+        },
+        "review": {
+          "keep": 1,
+          "review": 7,
+          "filter": 0
+        }
+      }
+    },
+    "balanced": {
+      "collapsed": 31,
+      "precision": 1,
+      "recall": 0.8611111111111112,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "t3-01",
+        "t3-02",
+        "t3-07",
+        "t3-09",
+        "t5-04",
+        "t6-02",
+        "t7-02",
+        "t8-02",
+        "t8-06"
+      ],
+      "missedFilter": [
+        "t1-03",
+        "t2-02",
+        "t5-01",
+        "t9-07",
+        "t10-03"
+      ],
+      "agreement": 0.8444444444444444,
+      "confusion": {
+        "keep": {
+          "keep": 37,
+          "review": 9,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 5,
+          "filter": 31
+        },
+        "review": {
+          "keep": 0,
+          "review": 8,
+          "filter": 0
+        }
+      }
+    },
+    "strict": {
+      "collapsed": 36,
+      "precision": 1,
+      "recall": 1,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "t2-06",
+        "t3-01",
+        "t3-02",
+        "t3-04",
+        "t3-07",
+        "t3-09",
+        "t5-04",
+        "t6-02",
+        "t7-02",
+        "t8-02",
+        "t8-04",
+        "t8-06",
+        "t10-05"
+      ],
+      "missedFilter": [],
+      "agreement": 0.8111111111111111,
+      "confusion": {
+        "keep": {
+          "keep": 33,
+          "review": 13,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 4,
+          "filter": 32
+        },
+        "review": {
+          "keep": 0,
+          "review": 8,
+          "filter": 0
+        }
+      }
+    }
+  },
+  "latencyMicros": 108.496198,
+  "byTag": {
+    "ai-slop": "6/9",
+    "ai-useful": "2/2",
+    "answer": "2/2",
+    "criticism": "3/3",
+    "disagreement": "4/4",
+    "duplicate": "4/4",
+    "duplicate-distinct": "1/1",
+    "empty-agreement": "4/5",
+    "engagement-bait": "5/6",
+    "evidence": "3/3",
+    "experience": "7/7",
+    "generic-praise": "8/10",
+    "human-lowvalue": "3/3",
+    "humor": "6/6",
+    "independent-agreement": "2/2",
+    "long": "1/1",
+    "non-english": "5/6",
+    "observation": "1/1",
+    "question": "7/7",
+    "recommendation": "2/2",
+    "sarcasm": "2/2",
+    "short": "12/12",
+    "spam": "7/7",
+    "structured": "1/1",
+    "technical": "18/18",
+    "timestamp": "1/1"
+  }
+}

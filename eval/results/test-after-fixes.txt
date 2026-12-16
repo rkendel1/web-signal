@@ -1,0 +1,23 @@
+
+Signal evaluation: test set, 90 items, signal.heuristic@1.0.0
+gold labels: keep 46, review 8, filter 36
+
+── gentle ──
+  collapsed 34: precision 100.0%, recall 94.4% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 0 useful items dimmed
+  3-class agreement 92.2%; confusion (gold → predicted): {"keep":{"keep":40,"review":6,"filter":0},"filter":{"keep":0,"review":1,"filter":35},"review":{"keep":0,"review":8,"filter":0}}
+    · missed t8-05 [non-english,engagement-bait] → filter/dim v=0.05 n=0.87 c=low :: Quién lo ve en 2026? 👇👇
+    · missed t9-07 [empty-agreement,ai-slop] → review/show v=0.14 n=0.45 c=medium :: Great insights! Thanks for sharing your journey. Very valuable for aspiring foun
+── balanced ──
+  collapsed 35: precision 100.0%, recall 97.2% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 9 useful items dimmed
+  3-class agreement 88.9%; confusion (gold → predicted): {"keep":{"keep":37,"review":9,"filter":0},"filter":{"keep":0,"review":1,"filter":35},"review":{"keep":0,"review":8,"filter":0}}
+── strict ──
+  collapsed 36: precision 100.0%, recall 100.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 13 useful items dimmed
+  3-class agreement 85.6%; confusion (gold → predicted): {"keep":{"keep":33,"review":13,"filter":0},"filter":{"keep":0,"review":0,"filter":36},"review":{"keep":0,"review":8,"filter":0}}
+
+── by tag (gentle) ──
+  ai-slop 8/9 · ai-useful 2/2 · answer 2/2 · criticism 3/3 · disagreement 4/4 · duplicate 4/4 · duplicate-distinct 1/1 · empty-agreement 4/5 · engagement-bait 5/6 · evidence 3/3 · experience 7/7 · generic-praise 10/10 · human-lowvalue 3/3 · humor 6/6 · independent-agreement 2/2 · long 1/1 · non-english 5/6 · observation 1/1 · question 7/7 · recommendation 2/2 · sarcasm 2/2 · short 12/12 · spam 7/7 · structured 1/1 · technical 18/18 · timestamp 1/1
+
+latency: 112.2 µs per item (mean over 18000 assessments, Node v26.15.0)

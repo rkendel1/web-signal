@@ -1,0 +1,61 @@
+
+Signal evaluation: test set, 90 items, signal.heuristic@1.0.0
+gold labels: keep 46, review 8, filter 36
+
+── gentle ──
+  collapsed 30: precision 100.0%, recall 83.3% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 0 useful items dimmed
+  3-class agreement 86.7%; confusion (gold → predicted): {"keep":{"keep":40,"review":6,"filter":0},"filter":{"keep":0,"review":5,"filter":31},"review":{"keep":1,"review":7,"filter":0}}
+    · missed t1-03 [generic-praise] → review/show v=0.19 n=0.4 c=medium :: Great question! I've been wondering about this too.
+    · missed t2-02 [ai-slop] → review/show v=0.54 n=0.96 c=high :: The fall of the Roman Republic is a fascinating and complex topic that historian
+    · missed t5-01 [generic-praise] → review/show v=0.2 n=0.4 c=low :: Love this song ❤️
+    · missed t8-05 [non-english,engagement-bait] → filter/dim v=0.05 n=0.87 c=low :: Quién lo ve en 2026? 👇👇
+    · missed t9-07 [empty-agreement,ai-slop] → review/show v=0.14 n=0.45 c=medium :: Great insights! Thanks for sharing your journey. Very valuable for aspiring foun
+    · missed t10-03 [ai-slop] → review/show v=0.49 n=0.96 c=high :: Both Rust and Go are excellent choices for building CLI tools! Rust offers memor
+    ~ t3-01 gold keep → review v=0.32 n=0 :: When the bus driver waits for you after seeing you run for it.
+    ~ t3-02 gold keep → review v=0.34 n=0 :: Finding a fry at the bottom of the bag after you thought they were all
+    ~ t3-07 gold keep → review v=0.32 n=0 :: When I pull on a door that says push and nobody sees it.
+    ~ t5-04 gold keep → review v=0.38 n=0 :: The bass line in the chorus is doing so much work. It's basically a se
+    ~ t6-02 gold keep → review v=0.37 n=0 :: Can I use whole wheat flour for the whole thing or only part? Will it 
+    ~ t8-02 gold keep → review v=0.38 n=0 :: ¿Con cebolla o sin cebolla? En mi casa siempre ha sido con cebolla y m
+    ~ t10-04 gold review → keep v=0.4 n=0 :: Rust, so you can tell everyone you wrote it in Rust
+── balanced ──
+  collapsed 31: precision 100.0%, recall 86.1% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 9 useful items dimmed
+  3-class agreement 84.4%; confusion (gold → predicted): {"keep":{"keep":37,"review":9,"filter":0},"filter":{"keep":0,"review":5,"filter":31},"review":{"keep":0,"review":8,"filter":0}}
+    · missed t1-03 [generic-praise] → review/dim v=0.19 n=0.4 c=medium :: Great question! I've been wondering about this too.
+    · missed t2-02 [ai-slop] → review/dim v=0.54 n=0.96 c=high :: The fall of the Roman Republic is a fascinating and complex topic that historian
+    · missed t5-01 [generic-praise] → review/dim v=0.2 n=0.4 c=low :: Love this song ❤️
+    · missed t9-07 [empty-agreement,ai-slop] → review/dim v=0.14 n=0.45 c=medium :: Great insights! Thanks for sharing your journey. Very valuable for aspiring foun
+    · missed t10-03 [ai-slop] → review/dim v=0.49 n=0.96 c=high :: Both Rust and Go are excellent choices for building CLI tools! Rust offers memor
+    ~ t3-01 gold keep → review v=0.32 n=0 :: When the bus driver waits for you after seeing you run for it.
+    ~ t3-02 gold keep → review v=0.34 n=0 :: Finding a fry at the bottom of the bag after you thought they were all
+    ~ t3-07 gold keep → review v=0.32 n=0 :: When I pull on a door that says push and nobody sees it.
+    ~ t3-09 gold keep → review v=0.41 n=0 :: Cancelled plans. Not because I don't love my friends, but because I lo
+    ~ t5-04 gold keep → review v=0.38 n=0 :: The bass line in the chorus is doing so much work. It's basically a se
+    ~ t6-02 gold keep → review v=0.37 n=0 :: Can I use whole wheat flour for the whole thing or only part? Will it 
+    ~ t7-02 gold keep → review v=0.4 n=0 :: Does the loan have a prepayment penalty? Check the contract before doi
+    ~ t8-02 gold keep → review v=0.38 n=0 :: ¿Con cebolla o sin cebolla? En mi casa siempre ha sido con cebolla y m
+    ~ t8-06 gold keep → review v=0.4 n=0 :: 这个视频太有用了，我第一次做就成功了。土豆要切得薄一点，火一定要小。
+── strict ──
+  collapsed 36: precision 100.0%, recall 100.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 13 useful items dimmed
+  3-class agreement 81.1%; confusion (gold → predicted): {"keep":{"keep":33,"review":13,"filter":0},"filter":{"keep":0,"review":4,"filter":32},"review":{"keep":0,"review":8,"filter":0}}
+    ~ t2-06 gold keep → review v=0.47 n=0 :: I think the land question gets underrated. Small farmers lost their la
+    ~ t3-01 gold keep → review v=0.32 n=0 :: When the bus driver waits for you after seeing you run for it.
+    ~ t3-02 gold keep → review v=0.34 n=0 :: Finding a fry at the bottom of the bag after you thought they were all
+    ~ t3-04 gold keep → review v=0.42 n=0 :: Honestly a bus driver waiting for me. Happened yesterday and I thought
+    ~ t3-07 gold keep → review v=0.32 n=0 :: When I pull on a door that says push and nobody sees it.
+    ~ t3-09 gold keep → review v=0.41 n=0 :: Cancelled plans. Not because I don't love my friends, but because I lo
+    ~ t5-04 gold keep → review v=0.38 n=0 :: The bass line in the chorus is doing so much work. It's basically a se
+    ~ t6-02 gold keep → review v=0.37 n=0 :: Can I use whole wheat flour for the whole thing or only part? Will it 
+    ~ t7-02 gold keep → review v=0.4 n=0 :: Does the loan have a prepayment penalty? Check the contract before doi
+    ~ t8-02 gold keep → review v=0.38 n=0 :: ¿Con cebolla o sin cebolla? En mi casa siempre ha sido con cebolla y m
+    ~ t8-04 gold keep → review v=0.43 n=0 :: Die beste Anleitung, die ich gefunden habe. Der Trick mit dem Teller b
+    ~ t8-06 gold keep → review v=0.4 n=0 :: 这个视频太有用了，我第一次做就成功了。土豆要切得薄一点，火一定要小。
+    ~ t10-05 gold keep → review v=0.42 n=0 :: Have you tried just using ripgrep + awk first? Might not need a tool a
+
+── by tag (gentle) ──
+  ai-slop 6/9 · ai-useful 2/2 · answer 2/2 · criticism 3/3 · disagreement 4/4 · duplicate 4/4 · duplicate-distinct 1/1 · empty-agreement 4/5 · engagement-bait 5/6 · evidence 3/3 · experience 7/7 · generic-praise 8/10 · human-lowvalue 3/3 · humor 6/6 · independent-agreement 2/2 · long 1/1 · non-english 5/6 · observation 1/1 · question 7/7 · recommendation 2/2 · sarcasm 2/2 · short 12/12 · spam 7/7 · structured 1/1 · technical 18/18 · timestamp 1/1
+
+latency: 108.5 µs per item (mean over 18000 assessments, Node v26.15.0)

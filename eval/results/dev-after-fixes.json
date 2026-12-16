@@ -1,0 +1,113 @@
+{
+  "set": "dev",
+  "items": 35,
+  "engine": "signal.heuristic@1.0.0",
+  "intensities": {
+    "gentle": {
+      "collapsed": 19,
+      "precision": 1,
+      "recall": 1,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [],
+      "missedFilter": [],
+      "agreement": 0.9428571428571428,
+      "confusion": {
+        "keep": {
+          "keep": 12,
+          "review": 2,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 0,
+          "filter": 19
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    },
+    "balanced": {
+      "collapsed": 19,
+      "precision": 1,
+      "recall": 1,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "d1-03",
+        "d1-07"
+      ],
+      "missedFilter": [],
+      "agreement": 0.9428571428571428,
+      "confusion": {
+        "keep": {
+          "keep": 12,
+          "review": 2,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 0,
+          "filter": 19
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    },
+    "strict": {
+      "collapsed": 19,
+      "precision": 1,
+      "recall": 1,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "d1-03",
+        "d1-07"
+      ],
+      "missedFilter": [],
+      "agreement": 0.9428571428571428,
+      "confusion": {
+        "keep": {
+          "keep": 12,
+          "review": 2,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 0,
+          "filter": 19
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    }
+  },
+  "latencyMicros": 117.89914714285715,
+  "byTag": {
+    "ai-slop": "4/4",
+    "ai-useful": "1/1",
+    "disagreement": "2/2",
+    "duplicate": "2/2",
+    "empty-agreement": "2/2",
+    "engagement-bait": "4/4",
+    "evidence": "1/1",
+    "experience": "3/3",
+    "generic-praise": "6/6",
+    "humor": "3/3",
+    "non-english": "2/2",
+    "question": "2/2",
+    "short": "2/2",
+    "spam": "3/3",
+    "technical": "3/3",
+    "timestamp": "1/1"
+  }
+}

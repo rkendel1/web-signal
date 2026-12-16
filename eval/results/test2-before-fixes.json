@@ -1,0 +1,140 @@
+{
+  "set": "test2",
+  "items": 30,
+  "engine": "signal.heuristic@1.0.0",
+  "intensities": {
+    "gentle": {
+      "collapsed": 8,
+      "precision": 1,
+      "recall": 0.5333333333333333,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [],
+      "missedFilter": [
+        "u1-02",
+        "u1-07",
+        "u2-01",
+        "u2-07",
+        "u3-01",
+        "u3-04",
+        "u5-02"
+      ],
+      "agreement": 0.6333333333333333,
+      "confusion": {
+        "keep": {
+          "keep": 9,
+          "review": 4,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 7,
+          "filter": 8
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    },
+    "balanced": {
+      "collapsed": 9,
+      "precision": 1,
+      "recall": 0.6,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "u1-04",
+        "u2-05",
+        "u2-08",
+        "u4-03",
+        "u4-05"
+      ],
+      "missedFilter": [
+        "u1-02",
+        "u1-07",
+        "u2-01",
+        "u3-01",
+        "u3-04",
+        "u5-02"
+      ],
+      "agreement": 0.6333333333333333,
+      "confusion": {
+        "keep": {
+          "keep": 8,
+          "review": 5,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 6,
+          "filter": 9
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    },
+    "strict": {
+      "collapsed": 12,
+      "precision": 1,
+      "recall": 0.8,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "u1-04",
+        "u1-05",
+        "u2-05",
+        "u2-08",
+        "u4-03",
+        "u4-05"
+      ],
+      "missedFilter": [
+        "u1-02",
+        "u1-07",
+        "u3-04"
+      ],
+      "agreement": 0.6,
+      "confusion": {
+        "keep": {
+          "keep": 7,
+          "review": 6,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 6,
+          "filter": 9
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    }
+  },
+  "latencyMicros": 109.33123116666667,
+  "byTag": {
+    "ai-slop": "1/4",
+    "disagreement": "1/1",
+    "duplicate": "1/1",
+    "empty-agreement": "0/2",
+    "engagement-bait": "2/2",
+    "evidence": "1/1",
+    "experience": "3/3",
+    "generic-praise": "3/5",
+    "humor": "2/2",
+    "non-english": "1/1",
+    "observation": "1/1",
+    "question": "2/2",
+    "recommendation": "1/1",
+    "short": "3/3",
+    "spam": "2/2",
+    "technical": "3/3",
+    "timestamp": "1/1"
+  }
+}

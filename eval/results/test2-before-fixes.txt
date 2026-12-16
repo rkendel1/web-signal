@@ -1,0 +1,28 @@
+
+Signal evaluation: test2 set, 30 items, signal.heuristic@1.0.0
+gold labels: keep 13, review 2, filter 15
+
+── gentle ──
+  collapsed 8: precision 100.0%, recall 53.3% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 0 useful items dimmed
+  3-class agreement 63.3%; confusion (gold → predicted): {"keep":{"keep":9,"review":4,"filter":0},"filter":{"keep":0,"review":7,"filter":8},"review":{"keep":0,"review":2,"filter":0}}
+    · missed u1-02 [empty-agreement] → review/show v=0.27 n=0 c=low :: Same problem here, following for answers
+    · missed u1-07 [generic-praise] → review/show v=0.32 n=0 c=low :: Nice print though!
+    · missed u2-01 [generic-praise] → review/show v=0.19 n=0.4 c=low :: Love this channel ❤️❤️
+    · missed u2-07 [ai-slop] → review/show v=0.38 n=0.58 c=high :: This video is a perfect blend of science and fun! The way you explain complex ph
+    · missed u3-01 [ai-slop] → review/show v=0.52 n=0.76 c=high :: Both Python and JavaScript are great choices for beginners! Python is known for 
+    · missed u3-04 [empty-agreement] → review/show v=0.26 n=0 c=medium :: Good question, I've been asking myself the same thing
+    · missed u5-02 [ai-slop] → review/show v=0.52 n=0.73 c=high :: Heat pumps can be a great option for many homeowners, but it's important to cons
+── balanced ──
+  collapsed 9: precision 100.0%, recall 60.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 5 useful items dimmed
+  3-class agreement 63.3%; confusion (gold → predicted): {"keep":{"keep":8,"review":5,"filter":0},"filter":{"keep":0,"review":6,"filter":9},"review":{"keep":0,"review":2,"filter":0}}
+── strict ──
+  collapsed 12: precision 100.0%, recall 80.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 6 useful items dimmed
+  3-class agreement 60.0%; confusion (gold → predicted): {"keep":{"keep":7,"review":6,"filter":0},"filter":{"keep":0,"review":6,"filter":9},"review":{"keep":0,"review":2,"filter":0}}
+
+── by tag (gentle) ──
+  ai-slop 1/4 · disagreement 1/1 · duplicate 1/1 · empty-agreement 0/2 · engagement-bait 2/2 · evidence 1/1 · experience 3/3 · generic-praise 3/5 · humor 2/2 · non-english 1/1 · observation 1/1 · question 2/2 · recommendation 1/1 · short 3/3 · spam 2/2 · technical 3/3 · timestamp 1/1
+
+latency: 109.3 µs per item (mean over 6000 assessments, Node v26.15.0)

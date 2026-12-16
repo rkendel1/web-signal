@@ -1,0 +1,21 @@
+
+Signal evaluation: dev set, 35 items, signal.heuristic@1.0.0
+gold labels: keep 14, review 2, filter 19
+
+── gentle ──
+  collapsed 19: precision 100.0%, recall 100.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 0 useful items dimmed
+  3-class agreement 94.3%; confusion (gold → predicted): {"keep":{"keep":12,"review":2,"filter":0},"filter":{"keep":0,"review":0,"filter":19},"review":{"keep":0,"review":2,"filter":0}}
+── balanced ──
+  collapsed 19: precision 100.0%, recall 100.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 2 useful items dimmed
+  3-class agreement 94.3%; confusion (gold → predicted): {"keep":{"keep":12,"review":2,"filter":0},"filter":{"keep":0,"review":0,"filter":19},"review":{"keep":0,"review":2,"filter":0}}
+── strict ──
+  collapsed 19: precision 100.0%, recall 100.0% of gold filter
+  false positives: 0 useful items collapsed (0.0% of gold keep); 0 "review" items collapsed; 2 useful items dimmed
+  3-class agreement 94.3%; confusion (gold → predicted): {"keep":{"keep":12,"review":2,"filter":0},"filter":{"keep":0,"review":0,"filter":19},"review":{"keep":0,"review":2,"filter":0}}
+
+── by tag (gentle) ──
+  ai-slop 4/4 · ai-useful 1/1 · disagreement 2/2 · duplicate 2/2 · empty-agreement 2/2 · engagement-bait 4/4 · evidence 1/1 · experience 3/3 · generic-praise 6/6 · humor 3/3 · non-english 2/2 · question 2/2 · short 2/2 · spam 3/3 · technical 3/3 · timestamp 1/1
+
+latency: 117.9 µs per item (mean over 7000 assessments, Node v26.15.0)

@@ -1,0 +1,125 @@
+{
+  "set": "test2",
+  "items": 30,
+  "engine": "signal.heuristic@1.0.0",
+  "intensities": {
+    "gentle": {
+      "collapsed": 14,
+      "precision": 1,
+      "recall": 0.9333333333333333,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [],
+      "missedFilter": [
+        "u5-02"
+      ],
+      "agreement": 0.8333333333333334,
+      "confusion": {
+        "keep": {
+          "keep": 9,
+          "review": 4,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 1,
+          "filter": 14
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    },
+    "balanced": {
+      "collapsed": 14,
+      "precision": 1,
+      "recall": 0.9333333333333333,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "u1-04",
+        "u2-05",
+        "u2-08",
+        "u4-03",
+        "u4-05"
+      ],
+      "missedFilter": [
+        "u5-02"
+      ],
+      "agreement": 0.8,
+      "confusion": {
+        "keep": {
+          "keep": 8,
+          "review": 5,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 1,
+          "filter": 14
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    },
+    "strict": {
+      "collapsed": 15,
+      "precision": 1,
+      "recall": 1,
+      "falsePositiveUseful": [],
+      "collapsedReview": [],
+      "dimmedUseful": [
+        "u1-04",
+        "u1-05",
+        "u2-05",
+        "u2-08",
+        "u4-03",
+        "u4-05"
+      ],
+      "missedFilter": [],
+      "agreement": 0.7666666666666667,
+      "confusion": {
+        "keep": {
+          "keep": 7,
+          "review": 6,
+          "filter": 0
+        },
+        "filter": {
+          "keep": 0,
+          "review": 1,
+          "filter": 14
+        },
+        "review": {
+          "keep": 0,
+          "review": 2,
+          "filter": 0
+        }
+      }
+    }
+  },
+  "latencyMicros": 130.43511133333334,
+  "byTag": {
+    "ai-slop": "3/4",
+    "disagreement": "1/1",
+    "duplicate": "1/1",
+    "empty-agreement": "2/2",
+    "engagement-bait": "2/2",
+    "evidence": "1/1",
+    "experience": "3/3",
+    "generic-praise": "5/5",
+    "humor": "2/2",
+    "non-english": "1/1",
+    "observation": "1/1",
+    "question": "2/2",
+    "recommendation": "1/1",
+    "short": "3/3",
+    "spam": "2/2",
+    "technical": "3/3",
+    "timestamp": "1/1"
+  }
+}
