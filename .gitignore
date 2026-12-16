@@ -4,3 +4,6 @@ dist/
 .feltkit-platform/
 .env
 .env.*
+
+# Screenshots of live sites show other people's content: kept locally, not committed.
+docs/evidence/live/*.png

@@ -13,9 +13,9 @@
  *   npm run build:extension && node tests/live/acceptance.mjs youtube [url ...]
  *   node tests/live/acceptance.mjs reddit [url ...]       (Reddit refuses many datacenter addresses: run it at home)
  *
- * Writes docs/evidence/live-<site>.json and .txt. It does not assert: live pages change, so it reports.
+ * Writes docs/evidence/live/<site>-<time>.json and .txt. It does not assert: live pages change, so it reports.
  */
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, preparedExtension, rmrf, sleep } from "../browser/harness.mjs";
@@ -37,7 +37,9 @@ const DEFAULTS = {
 };
 const urls = process.argv.slice(3).length ? process.argv.slice(3) : DEFAULTS[site];
 const extension = preparedExtension();
-const out = new URL(`../../docs/evidence/live-${site}`, import.meta.url).pathname;
+// One file per run, so a later run (or one the site refused) never replaces an earlier one's evidence.
+const out = new URL(`../../docs/evidence/live/${site}-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}`, import.meta.url).pathname;
+mkdirSync(new URL("../../docs/evidence/live/", import.meta.url).pathname, { recursive: true });
 
 async function open(signalOn) {
   const profile = mkdtempSync(join(tmpdir(), "signal-live-"));
@@ -128,7 +130,14 @@ async function visit(url, signalOn) {
       });
       await sleep(4000);
       const t1 = await page.evaluate(() => document.querySelector("video")?.currentTime ?? null);
-      r.playback = { video: t0 !== null, from: t0, to: t1, advanced: t0 !== null && t1 > t0 };
+      const diag = await page.evaluate(() => {
+        const v = document.querySelector("video");
+        // YouTube's own statement of whether it will play this video to this browser.
+        const ps = document.querySelector("#movie_player")?.getPlayerResponse?.()?.playabilityStatus ?? window.ytInitialPlayerResponse?.playabilityStatus;
+        const refused = ps && ps.status !== "OK" ? `${ps.status}: ${ps.reason ?? ""}` : false;
+        return v ? { refusedBySite: refused, readyState: v.readyState, paused: v.paused, error: v.error?.message ?? v.error?.code ?? null, src: (v.currentSrc || "").slice(0, 40), vp9: v.canPlayType('video/webm; codecs="vp9"'), h264: v.canPlayType('video/mp4; codecs="avc1.42E01E"') } : null;
+      });
+      r.playback = { video: t0 !== null, from: t0, to: t1, advanced: t0 !== null && t1 > t0, ...diag };
       r.playerAd = await page.evaluate(() => !!document.querySelector(".ad-showing, .ytp-ad-player-overlay, .ytp-ad-text"));
     }
     await scrollThrough(page, 6);
@@ -161,7 +170,10 @@ async function visit(url, signalOn) {
       await sleep(1500);
       // Navigation inside the site: follow a link to another video or thread, and check it is cleaned too.
       const link = await page.evaluate(() => {
-        const a = document.querySelector("a#thumbnail[href^='/watch'], ytd-compact-video-renderer a[href^='/watch'], yt-lockup-view-model a[href^='/watch'], a[href^='/watch'], shreddit-post a[slot='full-post-link'], a[data-click-id='body']");
+        const here = new URL(location.href).searchParams.get("v");
+        const all = [...document.querySelectorAll("a#thumbnail[href^='/watch'], yt-lockup-view-model a[href^='/watch'], a[href^='/watch'], shreddit-post a[slot='full-post-link'], a[data-click-id='body']")];
+        // Another video or thread, not a timestamp link back to this one.
+        const a = all.find((a) => a.getClientRects().length && new URL(a.href).searchParams.get("v") !== here);
         return a?.getAttribute("href") ?? null;
       });
       if (link) {
@@ -179,7 +191,7 @@ async function visit(url, signalOn) {
   }
   r.requests = requests.length;
   const hosts = (list) => Object.entries(list.reduce((m, u) => ((m[new URL(u).host] = (m[new URL(u).host] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
-  r.blocked = { total: blocked.length, byHost: hosts(blocked) };
+  r.blocked = { total: blocked.length, byHost: hosts(blocked), sample: [...new Set(blocked.map((u) => u.split("?")[0]))].slice(0, 12) };
   r.requestHosts = hosts(requests).slice(0, 25);
   await b.close();
   return r;
@@ -202,6 +214,7 @@ const lines = [`Signal live acceptance, ${site}, ${new Date().toISOString()}`, "
 for (const { url, on, off } of results) {
   lines.push(`## ${url}`);
   if (on.error) lines.push(`  error with Signal on: ${on.error}`);
+  if (off.error) lines.push(`  error with Signal off (baseline): ${off.error}`);
   lines.push(`  HTTP ${on.http}, "${on.title}"`);
   if (on.status) {
     const st = on.status;
@@ -210,8 +223,10 @@ for (const { url, on, off } of results) {
     for (const a of on.removedAds) lines.push(`    removed ad <${a.tag}> ${a.label}: ${a.text || "(no text)"}`);
     for (const a of on.leftoverAds) lines.push(`    not identified: "${a.label}" at ${a.path}`);
     lines.push(`  network: ${on.blocked.total} requests blocked of ${on.requests}: ${on.blocked.byHost.map(([h, n]) => `${h} ${n}`).join(", ") || "none"}`);
+    for (const u of on.blocked.sample) lines.push(`    blocked: ${u}`);
     lines.push(`    Signal off, the same hosts: ${off.sameHostsUnblocked.map(([h, n]) => `${h} ${n}`).join(", ") || "none requested"}`);
-    if (on.playback) lines.push(`  playback with Signal: ${on.playback.advanced ? "advances" : "DOES NOT ADVANCE"} (${on.playback.from} → ${on.playback.to}); without: ${off.playback?.advanced ? "advances" : "does not advance"}; in-player ad showing: ${on.playerAd} (off: ${off.playerAd})`);
+    if (on.playback?.refusedBySite || off.playback?.refusedBySite) lines.push(`  playback: NOT TESTED, YouTube refused to play to this browser; Signal on: "${on.playback ? on.playback.refusedBySite || "playable" : "page not loaded"}", Signal off: "${off.playback ? off.playback.refusedBySite || "playable" : "page not loaded"}"`);
+    else if (on.playback) lines.push(`  playback with Signal: ${on.playback.advanced ? "advances" : "DOES NOT ADVANCE"} (${on.playback.from} → ${on.playback.to}, readyState ${on.playback.readyState}, error ${on.playback.error}); without: ${off.playback?.advanced ? "advances" : "does not advance"} (readyState ${off.playback?.readyState}, error ${off.playback?.error}); in-player ad showing: ${on.playerAd} (off: ${off.playerAd})`);
     lines.push(`  Signal off restores the page in ${on.offRestoreMs} ms`);
     if (on.navigation) {
       lines.push(`  followed a link to ${on.navigation.to}: read ${on.navigation.analyzed}, hidden ${on.navigation.hidden}, ads removed ${on.navigation.adsRemoved}`);

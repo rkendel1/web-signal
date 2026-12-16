@@ -29,7 +29,6 @@ const AD_COMPONENTS: Array<{ selector: string; label: string; container?: string
   { selector: "ytd-banner-promo-renderer, ytd-statement-banner-renderer, ytd-brand-video-singleton-renderer, ytd-brand-video-shelf-renderer", label: "Promotional banner", container: "ytd-rich-section-renderer" },
   { selector: "ytd-companion-slot-renderer, ytd-action-companion-ad-renderer, ytd-player-legacy-desktop-watch-ads-renderer", label: "Companion ad" },
   { selector: "feed-ad-metadata-view-model, ad-badge-view-model", label: "Sponsored video", container: "ytd-rich-item-renderer, ytd-compact-video-renderer, yt-lockup-view-model" },
-  { selector: "ytd-engagement-panel-section-list-renderer[target-id='engagement-panel-ads']", label: "Ad panel" },
 ];
 
 /** The comment id from its permalink (…&lc=<id>), when the page has one. */
@@ -111,6 +110,12 @@ export const youtube: PlatformAdapter = {
         target.setAttribute(AD_SEEN, "");
         found.push({ element: target, key: `ad:youtube:${label}:${hash(target.tagName + (target.id || "") + found.length + (target.textContent ?? "").slice(0, 200))}`, label });
       }
+    }
+    // The ads panel is on every watch page, hidden; it is an ad only once YouTube expands it to show one.
+    const panel = doc.querySelector<HTMLElement>(`ytd-engagement-panel-section-list-renderer[target-id='engagement-panel-ads'][visibility='ENGAGEMENT_PANEL_VISIBILITY_EXPANDED']:not([${AD_SEEN}])`);
+    if (panel) {
+      panel.setAttribute(AD_SEEN, "");
+      found.push({ element: panel, key: "ad:youtube:ads-panel", label: "Ad panel" });
     }
     // The watch page's ad container next to the player: removed only while it holds something.
     const playerAds = doc.querySelector<HTMLElement>(`#player-ads:not([${AD_SEEN}])`);

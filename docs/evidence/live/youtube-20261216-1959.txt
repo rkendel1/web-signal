@@ -1,0 +1,58 @@
+Signal live acceptance, youtube, 2026-12-16T19:59:13.379Z
+(Corrected by hand after the run: the script printed "played" for the Signal-off baseline, which YouTube refused with HTTP 429; it now prints "page not loaded".)
+
+## https://www.youtube.com/watch?v=aircAruvnKk
+  HTTP 200, "- YouTube"
+  comments/posts read 120: removed 1, collapsed 3, softened 0; +60 read on the second scroll
+  ads removed from the page 0; ad labels still visible 0 (Signal off: ?)
+  network: 6 requests blocked of 409: googleads.g.doubleclick.net 3, www.youtube.com 2, static.doubleclick.net 1
+    blocked: https://static.doubleclick.net/instream/ad_status.js
+    blocked: https://googleads.g.doubleclick.net/pagead/id
+    blocked: https://www.youtube.com/api/stats/qoe
+    Signal off, the same hosts: www.youtube.com 1
+  playback: NOT TESTED, YouTube refused to play to this browser; Signal on: "LOGIN_REQUIRED: Sign in to confirm you’re not a bot", Signal off: "page not loaded"
+  Signal off restores the page in 84 ms
+  followed a link to https://www.youtube.com/watch?v=IHZwWFHWa-w: read 176, hidden 1, ads removed 0
+    [collapse comment] Nothing beyond a generic reaction | Thanks
+  time per item 372 µs; scans 14, taken 120, assessed 120
+  hidden (for review):
+    [collapse comment] Nothing beyond a generic reaction | The editing is well made This deserves recognition.
+    [collapse comment] Only a check-in | damn, this was 6 years ago
+    [collapse comment] Only a check-in | 9 years later , am i too late?
+    [remove comment] Only a check-in | 8 years ago and im learning this now😭😭😭😭💔💔
+
+## https://www.youtube.com/watch?v=rfscVS0vtbw
+  error with Signal on: refused by the site: HTTP 429 at https://www.google.com/sorry/index?continue=https://www.yout
+  HTTP 429, "https://www.youtube.com/watch?v=rfscVS0vtbw"
+
+## https://www.youtube.com/results?search_query=vpn
+  HTTP 200, ""
+  comments/posts read 0: removed 0, collapsed 0, softened 0; +0 read on the second scroll
+  ads removed from the page 0; ad labels still visible 0 (Signal off: 0)
+  network: 5 requests blocked of 444: googleads.g.doubleclick.net 2, www.youtube.com 2, static.doubleclick.net 1
+    blocked: https://googleads.g.doubleclick.net/pagead/id
+    blocked: https://static.doubleclick.net/instream/ad_status.js
+    blocked: https://www.youtube.com/api/stats/qoe
+    Signal off, the same hosts: www.youtube.com 36, googleads.g.doubleclick.net 2, static.doubleclick.net 1
+  Signal off restores the page in 35 ms
+  followed a link to https://www.youtube.com/watch?v=lIe7c0E-s_4: read 36, hidden 18, ads removed 0
+    [remove comment] Repeats an earlier comment | Nice
+    [remove comment] Repeats an earlier comment | Nice
+    [collapse comment] Nothing beyond a generic reaction | ❤
+    [remove comment] Repeats an earlier comment | Nice
+    [remove comment] Repeats an earlier comment | nice
+    [remove comment] Repeats an earlier comment | Nice video
+    [collapse comment] Nothing beyond a generic reaction | ❤❤❤
+    [collapse comment] Nothing beyond a generic reaction | 🎉🎉
+    [collapse comment] Nothing beyond a generic reaction | 💯
+    [collapse comment] Nothing beyond a generic reaction | Nice
+    [collapse comment] Nothing beyond a generic reaction | nice one
+    [remove comment] Repeats an earlier comment | Nice Video
+    [collapse comment] Nothing beyond a generic reaction | Nice video
+    [collapse comment] Nothing beyond a generic reaction | Thanks
+    [collapse comment] Nothing beyond a generic reaction | Nice vedieo🎉
+    [collapse comment] Nothing beyond a generic reaction | Nice one there
+    [collapse comment] Nothing beyond a generic reaction | Very informative video, Thanks.
+    [collapse comment] Nothing beyond a generic reaction | Yeah thanks sir for this useful information
+  time per item 0 µs; scans 13, taken 0, assessed 0
+  hidden (for review):

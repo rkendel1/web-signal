@@ -1,0 +1,77 @@
+Signal live acceptance, youtube, 2026-12-16T19:52:47.788Z
+(Console output of an earlier version of tests/live/acceptance.mjs, kept verbatim; its JSON was overwritten by the
+next run. Two known faults of that version: it counted YouTube's hidden, empty ads engagement panel as an ad removed
+(fixed: now only an expanded panel counts), and its "followed a link" step picked a timestamp link back to the same
+video (fixed). Playback did not advance with or without Signal because YouTube refused to play to this browser.)
+
+## https://www.youtube.com/watch?v=aircAruvnKk
+  HTTP 200, "- YouTube"
+  comments/posts read 120: removed 2, collapsed 3, softened 0; +60 read on the second scroll
+  ads removed from the page 1; ad labels still visible 0 (Signal off: 0)
+    removed ad <ytd-engagement-panel-section-list-renderer> : (no text)
+  network: 8 requests blocked of 461: googleads.g.doubleclick.net 4, static.doubleclick.net 2, www.youtube.com 2
+    Signal off, the same hosts: www.youtube.com 44, googleads.g.doubleclick.net 4, static.doubleclick.net 1
+  playback with Signal: DOES NOT ADVANCE (0 → 0); without: does not advance; in-player ad showing: false (off: false)
+  Signal off restores the page in 12 ms
+  followed a link to https://www.youtube.com/watch?v=aircAruvnKk: read 60, hidden 2, ads removed 1
+    [collapse comment] Only a check-in | damn, this was 6 years ago
+    [remove comment] Only a check-in | 8 years ago and im learning this now😭😭😭😭💔💔
+    [remove ad] Ad panel | Ad panel
+  time per item 513 µs; scans 18, taken 120, assessed 120
+  hidden (for review):
+    [remove comment] Repeats an earlier comment | this is my first introduction to machine learning and I watched this only twice to get it,
+    [collapse comment] Only a check-in | 9 years later , am i too late?
+    [collapse comment] Nothing beyond a generic reaction | The editing is clear and easy to follow This deserves recognition.
+    [collapse comment] Only a check-in | damn, this was 6 years ago
+    [remove comment] Only a check-in | 8 years ago and im learning this now😭😭😭😭💔💔
+    [remove ad] Ad panel | Ad panel
+
+## https://www.youtube.com/watch?v=rfscVS0vtbw
+  HTTP 200, "- YouTube"
+  comments/posts read 100: removed 0, collapsed 2, softened 0; +40 read on the second scroll
+  ads removed from the page 1; ad labels still visible 0 (Signal off: 0)
+    removed ad <ytd-engagement-panel-section-list-renderer> : (no text)
+  network: 9 requests blocked of 511: googleads.g.doubleclick.net 4, www.youtube.com 3, static.doubleclick.net 2
+    Signal off, the same hosts: www.youtube.com 43, googleads.g.doubleclick.net 4, static.doubleclick.net 1
+  playback with Signal: DOES NOT ADVANCE (0 → 0); without: does not advance; in-player ad showing: false (off: false)
+  Signal off restores the page in 52 ms
+  followed a link to https://www.youtube.com/watch?v=rfscVS0vtbw: read 60, hidden 2, ads removed 1
+    [collapse comment] Only a check-in | Who's with me here in 2025😂❤
+Love this guy
+    [collapse comment] Asks who is watching | who's watching in 2026 after 7 years
+    [remove ad] Ad panel | Ad panel
+  time per item 388 µs; scans 14, taken 100, assessed 100
+  hidden (for review):
+    [collapse comment] Only a check-in | Who's with me here in 2025😂❤
+Love this guy
+    [collapse comment] Asks who is watching | who's watching in 2026 after 7 years
+    [remove ad] Ad panel | Ad panel
+
+## https://www.youtube.com/results?search_query=vpn
+  HTTP 200, ""
+  comments/posts read 0: removed 0, collapsed 0, softened 0; +0 read on the second scroll
+  ads removed from the page 0; ad labels still visible 0 (Signal off: 0)
+  network: 5 requests blocked of 444: googleads.g.doubleclick.net 2, www.youtube.com 2, static.doubleclick.net 1
+    Signal off, the same hosts: www.youtube.com 36, googleads.g.doubleclick.net 2, static.doubleclick.net 1
+  Signal off restores the page in 30 ms
+  followed a link to https://www.youtube.com/watch?v=lIe7c0E-s_4: read 35, hidden 17, ads removed 1
+    [remove comment] Repeats an earlier comment | Nice
+    [remove comment] Repeats an earlier comment | Nice
+    [collapse comment] Nothing beyond a generic reaction | ❤
+    [remove comment] Repeats an earlier comment | Nice
+    [remove comment] Repeats an earlier comment | nice
+    [remove comment] Repeats an earlier comment | Nice video
+    [collapse comment] Nothing beyond a generic reaction | ❤❤❤
+    [collapse comment] Nothing beyond a generic reaction | 🎉🎉
+    [collapse comment] Nothing beyond a generic reaction | 💯
+    [collapse comment] Nothing beyond a generic reaction | Nice
+    [collapse comment] Nothing beyond a generic reaction | Thanks
+    [collapse comment] Nothing beyond a generic reaction | nice one
+    [remove comment] Repeats an earlier comment | Nice video
+    [collapse comment] Nothing beyond a generic reaction | Nice vedieo🎉
+    [collapse comment] Nothing beyond a generic reaction | Nice one there
+    [collapse comment] Nothing beyond a generic reaction | Very informative video, Thanks.
+    [collapse comment] Nothing beyond a generic reaction | Yeah thanks sir for this useful information
+    [remove ad] Ad panel | Ad panel
+  time per item 0 µs; scans 14, taken 0, assessed 0
+  hidden (for review):

@@ -1,0 +1,36 @@
+Signal reading view, live, 2026-12-16T20:01:03.917Z
+
+## https://en.wikipedia.org/wiki/Public_library
+  HTTP 429
+  no view: Signal could not find an article or a discussion on this page to show on its own.
+  network: 0 of 4 requests blocked by Signal's rules: none
+
+## https://www.bbc.com/news/articles/c6j9mkke711no
+  HTTP 200
+  view: "Three UN peacekeepers killed by Israeli artillery in southern Syria, Nepal says" · David Gritten · BBC News · 12/16/2026 · 642 words
+  30 blocks, 2 images, 0 links; labelled: true
+  verbatim: 30/30 blocks found word for word in the page
+  page DOM unchanged while the view was open: true; closed with Escape: true
+  starts: "36 minutes ago" / ""
+  ends: "UNDOF had 952 military personnel, most of them from Nepal, Uruguay, India, Fiji and Kazakhstan, as well as 118 civilian personnel deployed i"
+  network: 26 of 135 requests blocked by Signal's rules: jssdks.mparticle.com 9, a1.api.bbc.com 2, cdn.cxense.com 2, pub.doubleverify.com 2, cdn.optimizely.com 1, jssdkcdns.mparticle.com 1, pagead2.googlesyndication.com 1, static.chartbeat.com 1, scripts.webcontentassessor.com 1, securepubads.g.doubleclick.net 1, cdn.permutive.app 1, cdn.speedcurve.com 1, secure-us.imrworldwide.com 1, sb.scorecardresearch.com 1, edigitalsurvey.com 1
+
+## https://arstechnica.com/space/2026/12/so-many-satellites-so-few-rockets-6-ideas-to-fix-the-launch-crisis/
+  HTTP 200
+  view: "The satellite launch market is broken—how might we fix it?" · Eric Berger · Ars Technica · 12/15/2026 · 2,414 words
+  85 blocks, 5 images, 15 links; labelled: true
+  verbatim: 85/85 blocks found word for word in the page
+  page DOM unchanged while the view was open: true; closed with Escape: true
+  starts: "Help wanted" / "Despite a glut of satellites, no one is ready to step in for SpaceX."
+  ends: ""
+  network: 13 of 63 requests blocked by Signal's rules: infinityid.condenastdigital.com 3, imasdk.googleapis.com 2, s.skimresources.com 1, www.googletagmanager.com 1, www.googletagservices.com 1, ads-static.conde.digital 1, planebasin.com 1, fpa-cdn.arstechnica.com 1, globalservices.conde.digital 1, static.adsafeprotected.com 1
+
+## https://go.dev/blog/jsonv2
+  HTTP 200
+  view: "A new Go API for JSON - The Go Programming Language" · 3,096 words
+  122 blocks, 1 images, 93 links; labelled: true
+  verbatim: 122/122 blocks found word for word in the page
+  page DOM unchanged while the view was open: true; closed with Escape: true
+  starts: "Michael Pratt, Joe Tsai, Daniel Martí, Johan Brandhorst-Satzkorn, Roger Peppe, Chris Hines, and Damien Neil 4 November 2026" / "Introduction¶"
+  ends: "Thank you to everyone that contributed!"
+  network: 1 of 35 requests blocked by Signal's rules: www.googletagmanager.com 1

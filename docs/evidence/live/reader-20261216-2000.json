@@ -1,0 +1,221 @@
+[
+  {
+    "url": "https://en.wikipedia.org/wiki/Public_library",
+    "http": 429,
+    "reply": {
+      "open": false,
+      "why": "Signal could not find an article or a discussion on this page to show on its own."
+    },
+    "requests": 4,
+    "blocked": {
+      "total": 0,
+      "byHost": []
+    }
+  },
+  {
+    "url": "https://www.bbc.com/news/articles/c6j9mkke711no",
+    "http": 200,
+    "reply": {
+      "open": true,
+      "kind": "article"
+    },
+    "view": {
+      "label": "Reading view · reconstructed by Signal from this page, nothing added or reworded · www.bbc.com",
+      "title": "Three UN peacekeepers killed by Israeli artillery in southern Syria, Nepal says",
+      "meta": "David Gritten · BBC News · 12/16/2026 · 642 words",
+      "paragraphs": 30,
+      "images": 2,
+      "links": 0,
+      "first": [
+        "36 minutes ago",
+        ""
+      ],
+      "last": "UNDOF had 952 military personnel, most of them from Nepal, Uruguay, India, Fiji and Kazakhstan, as well as 118 civilian personnel deployed i"
+    },
+    "verbatim": {
+      "checked": 30,
+      "notFoundInPage": 0,
+      "examples": []
+    },
+    "pageUnchangedWhileOpen": true,
+    "closed": true,
+    "requests": 135,
+    "blocked": {
+      "total": 26,
+      "byHost": [
+        [
+          "jssdks.mparticle.com",
+          9
+        ],
+        [
+          "a1.api.bbc.com",
+          2
+        ],
+        [
+          "cdn.cxense.com",
+          2
+        ],
+        [
+          "pub.doubleverify.com",
+          2
+        ],
+        [
+          "cdn.optimizely.com",
+          1
+        ],
+        [
+          "jssdkcdns.mparticle.com",
+          1
+        ],
+        [
+          "pagead2.googlesyndication.com",
+          1
+        ],
+        [
+          "static.chartbeat.com",
+          1
+        ],
+        [
+          "scripts.webcontentassessor.com",
+          1
+        ],
+        [
+          "securepubads.g.doubleclick.net",
+          1
+        ],
+        [
+          "cdn.permutive.app",
+          1
+        ],
+        [
+          "cdn.speedcurve.com",
+          1
+        ],
+        [
+          "secure-us.imrworldwide.com",
+          1
+        ],
+        [
+          "sb.scorecardresearch.com",
+          1
+        ],
+        [
+          "edigitalsurvey.com",
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "url": "https://arstechnica.com/space/2026/12/so-many-satellites-so-few-rockets-6-ideas-to-fix-the-launch-crisis/",
+    "http": 200,
+    "reply": {
+      "open": true,
+      "kind": "article"
+    },
+    "view": {
+      "label": "Reading view · reconstructed by Signal from this page, nothing added or reworded · arstechnica.com",
+      "title": "The satellite launch market is broken—how might we fix it?",
+      "meta": "Eric Berger · Ars Technica · 12/15/2026 · 2,414 words",
+      "paragraphs": 85,
+      "images": 5,
+      "links": 15,
+      "first": [
+        "Help wanted",
+        "Despite a glut of satellites, no one is ready to step in for SpaceX."
+      ],
+      "last": ""
+    },
+    "verbatim": {
+      "checked": 85,
+      "notFoundInPage": 0,
+      "examples": []
+    },
+    "pageUnchangedWhileOpen": true,
+    "closed": true,
+    "requests": 63,
+    "blocked": {
+      "total": 13,
+      "byHost": [
+        [
+          "infinityid.condenastdigital.com",
+          3
+        ],
+        [
+          "imasdk.googleapis.com",
+          2
+        ],
+        [
+          "s.skimresources.com",
+          1
+        ],
+        [
+          "www.googletagmanager.com",
+          1
+        ],
+        [
+          "www.googletagservices.com",
+          1
+        ],
+        [
+          "ads-static.conde.digital",
+          1
+        ],
+        [
+          "planebasin.com",
+          1
+        ],
+        [
+          "fpa-cdn.arstechnica.com",
+          1
+        ],
+        [
+          "globalservices.conde.digital",
+          1
+        ],
+        [
+          "static.adsafeprotected.com",
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "url": "https://go.dev/blog/jsonv2",
+    "http": 200,
+    "reply": {
+      "open": true,
+      "kind": "article"
+    },
+    "view": {
+      "label": "Reading view · reconstructed by Signal from this page, nothing added or reworded · go.dev",
+      "title": "A new Go API for JSON - The Go Programming Language",
+      "meta": "3,096 words",
+      "paragraphs": 122,
+      "images": 1,
+      "links": 93,
+      "first": [
+        "Michael Pratt, Joe Tsai, Daniel Martí, Johan Brandhorst-Satzkorn, Roger Peppe, Chris Hines, and Damien Neil 4 November 2026",
+        "Introduction¶"
+      ],
+      "last": "Thank you to everyone that contributed!"
+    },
+    "verbatim": {
+      "checked": 122,
+      "notFoundInPage": 0,
+      "examples": []
+    },
+    "pageUnchangedWhileOpen": true,
+    "closed": true,
+    "requests": 35,
+    "blocked": {
+      "total": 1,
+      "byHost": [
+        [
+          "www.googletagmanager.com",
+          1
+        ]
+      ]
+    }
+  }
+]
