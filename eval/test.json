@@ -1,0 +1,165 @@
+{
+  "about": "HELD-OUT test set. Written before the analysis engine existed and frozen at that commit; never used for tuning. Hand-authored to resemble real Reddit/YouTube discussions (live sites block this build environment). Labels are the author's judgement of what a conservative filter should do: keep = useful or plausibly valued, review = mixed or uncertain, filter = clearly low-value.",
+  "threads": [
+    {
+      "id": "t1", "platform": "reddit",
+      "title": "Postgres keeps running out of connections on my homelab",
+      "body": "Running Nextcloud, Gitea and Immich against one Postgres 16 container. Every few days I get 'FATAL: sorry, too many clients already'. max_connections is the default 100. What am I doing wrong?",
+      "items": [
+        { "id": "t1-01", "label": "keep", "tags": ["technical"], "text": "Put PgBouncer in front of it in transaction pooling mode. Immich alone opens a pool of ~10 per worker and Nextcloud's PHP-FPM workers each hold a connection. With pgbouncer default_pool_size=20 you'll never get near 100." },
+        { "id": "t1-02", "label": "keep", "tags": ["technical", "question"], "text": "Run `SELECT application_name, state, count(*) FROM pg_stat_activity GROUP BY 1,2 ORDER BY 3 DESC;` next time it happens and post the output. My bet is a pile of 'idle in transaction' from one app." },
+        { "id": "t1-03", "label": "filter", "tags": ["generic-praise"], "text": "Great question! I've been wondering about this too." },
+        { "id": "t1-04", "label": "keep", "tags": ["technical", "short"], "text": "Gitea has MAX_OPEN_CONNS in app.ini, defaults to unlimited. Set it to 10." },
+        { "id": "t1-05", "label": "filter", "tags": ["ai-slop"], "text": "Great question! Database connection management is a crucial aspect of any self-hosted setup. Here are some key considerations:\n\n1. **Connection pooling** – Consider using a connection pooler.\n2. **Configuration** – Make sure your settings are optimized.\n3. **Monitoring** – Keep an eye on your connections.\n\nIn conclusion, by following these best practices, you can ensure a smooth and reliable experience. Happy self-hosting! 🚀" },
+        { "id": "t1-06", "label": "keep", "tags": ["ai-useful", "technical"], "text": "A few concrete things to check:\n\n1. Nextcloud: in config.php set 'dbpersistent' => false. Persistent connections with PHP-FPM mean each of your pm.max_children workers pins a connection forever.\n2. Immich: DB_POOL_SIZE env var (it's in the docker-compose example), lower it to 5.\n3. Gitea: [database] MAX_OPEN_CONNS = 10, MAX_IDLE_CONNS = 5.\n\nWith those three you should sit around 30 connections. Raising max_connections to 200 also works but each connection costs ~10MB of RAM, so pooling is the better fix." },
+        { "id": "t1-07", "label": "review", "tags": ["human-lowvalue", "short"], "text": "just use sqlite lol" },
+        { "id": "t1-08", "label": "keep", "tags": ["experience"], "text": "Had the exact same thing. It was Nextcloud's persistent connections. Turned dbpersistent off and haven't seen the error in eight months." },
+        { "id": "t1-09", "label": "filter", "tags": ["empty-agreement"], "text": "This." },
+        { "id": "t1-10", "label": "keep", "tags": ["sarcasm", "technical"], "text": "Ah yes, the classic 'three apps, one database, default config' speedrun. Seriously though, idle_in_transaction_session_timeout = '5min' will kill the stuck ones while you find the culprit." },
+        { "id": "t1-11", "label": "filter", "tags": ["spam"], "text": "Struggling with databases? I made a course that fixes this in 10 minutes. Link in my profile, DM me for 50% off 🔥🔥" },
+        { "id": "t1-12", "label": "keep", "tags": ["disagreement", "technical"], "text": "I'd push back on pgbouncer here. Transaction pooling breaks prepared statements and Nextcloud uses them, so you'll trade one error for another unless you're on pgbouncer 1.21+ with max_prepared_statements set." }
+      ]
+    },
+    {
+      "id": "t2", "platform": "reddit",
+      "title": "Why did the Roman Republic actually fall? Was it just Caesar?",
+      "body": "",
+      "items": [
+        { "id": "t2-01", "label": "keep", "tags": ["evidence", "long"], "text": "Caesar is the end of the story, not the cause. Most historians point to a century of structural strain: the Gracchi crises in 133 and 121 BC showed that political violence worked, Marius's reforms after 107 BC tied soldiers' land grants to their generals rather than the state, and Sulla's march on Rome in 88 BC proved the city could be taken. Mary Beard's SPQR and Edward Watts' Mortal Republic both make this case. By the time Caesar crossed the Rubicon in 49 BC the norms that had restrained ambitious men were already gone." },
+        { "id": "t2-02", "label": "filter", "tags": ["ai-slop"], "text": "The fall of the Roman Republic is a fascinating and complex topic that historians have debated for centuries. It's important to note that there were many factors at play, including political, social, and economic dynamics. Ultimately, it was a combination of these factors that led to its decline. Understanding this rich tapestry of history helps us navigate the complexities of our own time." },
+        { "id": "t2-03", "label": "keep", "tags": ["question"], "text": "How much did the Social War (91-88 BC) matter compared to the Gracchi? I've seen it argued both ways." },
+        { "id": "t2-04", "label": "review", "tags": ["humor", "short"], "text": "Ides of March has entered the chat" },
+        { "id": "t2-05", "label": "filter", "tags": ["engagement-bait"], "text": "Nobody is talking about how this is EXACTLY what's happening right now. Wake up people!!! Share this before it gets deleted." },
+        { "id": "t2-06", "label": "keep", "tags": ["disagreement"], "text": "I think the land question gets underrated. Small farmers lost their land to slave-worked estates while they were away on campaign, which is what created the landless urban poor that the populares could mobilise." },
+        { "id": "t2-07", "label": "filter", "tags": ["empty-agreement"], "text": "Couldn't agree more with this! So true. 👏" },
+        { "id": "t2-08", "label": "keep", "tags": ["recommendation", "short"], "text": "Mike Duncan's 'The Storm Before the Storm' covers exactly 146-78 BC. Very readable." },
+        { "id": "t2-09", "label": "review", "tags": ["human-lowvalue"], "text": "idk man history is just people being dumb over and over" }
+      ]
+    },
+    {
+      "id": "t3", "platform": "reddit",
+      "title": "What's a small thing that instantly makes your day better?",
+      "body": "",
+      "items": [
+        { "id": "t3-01", "label": "keep", "tags": ["experience", "short"], "text": "When the bus driver waits for you after seeing you run for it." },
+        { "id": "t3-02", "label": "keep", "tags": ["humor", "short"], "text": "Finding a fry at the bottom of the bag after you thought they were all gone." },
+        { "id": "t3-03", "label": "keep", "tags": ["experience"], "text": "My neighbour is 84 and every Sunday she leaves a note on my door with the crossword clue she couldn't get. Solving it and sliding the answer back under her door is the best part of my week." },
+        { "id": "t3-04", "label": "keep", "tags": ["independent-agreement"], "text": "Honestly a bus driver waiting for me. Happened yesterday and I thought about it all day." },
+        { "id": "t3-05", "label": "filter", "tags": ["ai-slop"], "text": "What a wonderful question! Small moments of joy are truly what make life meaningful. Whether it's a warm cup of coffee, a kind word from a stranger, or a beautiful sunset, these little things remind us to be grateful. Let's all take a moment today to appreciate the simple pleasures! 🌟" },
+        { "id": "t3-06", "label": "review", "tags": ["short"], "text": "coffee" },
+        { "id": "t3-07", "label": "keep", "tags": ["humor"], "text": "When I pull on a door that says push and nobody sees it." },
+        { "id": "t3-08", "label": "filter", "tags": ["spam"], "text": "Earning $500 a day from home makes my day better 😉 check the link in my bio" },
+        { "id": "t3-09", "label": "keep", "tags": ["sarcasm"], "text": "Cancelled plans. Not because I don't love my friends, but because I love my couch slightly more." }
+      ]
+    },
+    {
+      "id": "t4", "platform": "youtube",
+      "title": "But what is a neural network? | Deep learning, chapter 1",
+      "body": "",
+      "items": [
+        { "id": "t4-01", "label": "filter", "tags": ["generic-praise"], "text": "Great video! 🔥" },
+        { "id": "t4-02", "label": "filter", "tags": ["generic-praise", "duplicate"], "text": "Great video!!" },
+        { "id": "t4-03", "label": "filter", "tags": ["generic-praise"], "text": "Amazing content as always, keep it up!" },
+        { "id": "t4-04", "label": "keep", "tags": ["timestamp", "technical"], "text": "At 12:40 the bias is shown being added after the sigmoid, but the equation on screen applies it before. Small thing but it confused me for a while, the equation is the correct one." },
+        { "id": "t4-05", "label": "keep", "tags": ["experience"], "text": "I'm a second-year EE student and this did more for my understanding in 19 minutes than a semester of lectures. The weight matrix visual finally made matrix multiplication click for me." },
+        { "id": "t4-06", "label": "filter", "tags": ["engagement-bait"], "text": "Who's still watching in 2026? 👇 Like if you are!" },
+        { "id": "t4-07", "label": "keep", "tags": ["question", "technical"], "text": "Why use the sigmoid here instead of ReLU? I thought modern networks almost always use ReLU." },
+        { "id": "t4-08", "label": "keep", "tags": ["technical", "answer"], "text": "@user-k3j2 he addresses this at the end of the video. Sigmoid is used here for the intuition that activations are between 0 and 1, but ReLU trains much faster in practice which is why it replaced sigmoid." },
+        { "id": "t4-09", "label": "filter", "tags": ["ai-slop"], "text": "This video is an absolute masterpiece! The way you break down complex concepts into digestible pieces is truly remarkable. Your dedication to education is inspiring and I'm so grateful for content like this. Thank you for sharing your knowledge with the world! 🙏✨" },
+        { "id": "t4-10", "label": "filter", "tags": ["spam"], "text": "I made $12,000 last month trading crypto thanks to Mrs. Linda Carter, she's on Telegram @lindatrades, God bless her 🙏" },
+        { "id": "t4-11", "label": "filter", "tags": ["spam", "duplicate"], "text": "I made $12,000 last month trading crypto thanks to Mrs. Linda Carter, she's on Telegram @lindatrades, God bless her 🙏🙏" },
+        { "id": "t4-12", "label": "filter", "tags": ["engagement-bait"], "text": "first" },
+        { "id": "t4-13", "label": "keep", "tags": ["humor"], "text": "The fact that this video uses a neural net to recognise handwritten 3s and my doctor's prescriptions still can't be read by humans." },
+        { "id": "t4-14", "label": "keep", "tags": ["recommendation"], "text": "If anyone wants to go further, Michael Nielsen's free online book 'Neural Networks and Deep Learning' is what this series is based on and it has exercises with code." }
+      ]
+    },
+    {
+      "id": "t5", "platform": "youtube",
+      "title": "Hozier - Too Sweet (Official Video)",
+      "body": "",
+      "items": [
+        { "id": "t5-01", "label": "filter", "tags": ["generic-praise"], "text": "Love this song ❤️" },
+        { "id": "t5-02", "label": "filter", "tags": ["generic-praise", "duplicate"], "text": "love this song ❤️❤️" },
+        { "id": "t5-03", "label": "filter", "tags": ["generic-praise", "duplicate"], "text": "Love this song" },
+        { "id": "t5-04", "label": "keep", "tags": ["observation"], "text": "The bass line in the chorus is doing so much work. It's basically a second melody under his voice and you only notice it on headphones." },
+        { "id": "t5-05", "label": "filter", "tags": ["engagement-bait"], "text": "Only legends are listening to this in December 2026 🔥 Like if you're one of them" },
+        { "id": "t5-06", "label": "keep", "tags": ["experience"], "text": "Played this at my sister's wedding as she walked in. Half the room was crying, including the groom's dad who I've never seen show any emotion." },
+        { "id": "t5-07", "label": "review", "tags": ["short"], "text": "on repeat" },
+        { "id": "t5-08", "label": "filter", "tags": ["spam"], "text": "Check out my cover of this song on my channel!! Would mean the world if you subscribed 🙏🙏🙏" },
+        { "id": "t5-09", "label": "keep", "tags": ["criticism"], "text": "Unpopular opinion but the live version from the Tiny Desk is better. The studio mix buries the backing vocals." }
+      ]
+    },
+    {
+      "id": "t6", "platform": "youtube",
+      "title": "Sourdough for beginners: the only recipe you need",
+      "body": "",
+      "items": [
+        { "id": "t6-01", "label": "keep", "tags": ["experience", "technical"], "text": "Tried this three times. First two loaves were flat because my kitchen is cold (17°C). Third time I let the bulk ferment go 9 hours instead of 5 and it was perfect. Go by the dough, not the clock." },
+        { "id": "t6-02", "label": "keep", "tags": ["question"], "text": "Can I use whole wheat flour for the whole thing or only part? Will it change the hydration?" },
+        { "id": "t6-03", "label": "keep", "tags": ["answer", "technical"], "text": "Whole wheat absorbs more water, so bump the hydration up by about 5% and expect a denser crumb. Start with 30% whole wheat and work up." },
+        { "id": "t6-04", "label": "filter", "tags": ["generic-praise"], "text": "Wow looks so delicious 😍😍" },
+        { "id": "t6-05", "label": "filter", "tags": ["ai-slop"], "text": "Absolutely loved this video! Baking sourdough is such a rewarding journey, and your clear instructions make it accessible for everyone. Whether you're a beginner or an experienced baker, there's something here for you. Can't wait to try it! 🍞✨" },
+        { "id": "t6-06", "label": "keep", "tags": ["criticism"], "text": "The video says 'the only recipe you need' but skips how to tell if your starter is ready. That's where most beginners fail. Float test or doubling in 4-6 hours." },
+        { "id": "t6-07", "label": "filter", "tags": ["empty-agreement"], "text": "Thanks for sharing!" },
+        { "id": "t6-08", "label": "review", "tags": ["humor", "short"], "text": "my starter died again rip Gerald" }
+      ]
+    },
+    {
+      "id": "t7", "platform": "reddit",
+      "title": "Should I pay off my car loan early? 6.9% APR, $11k left",
+      "body": "I have $15k in savings, no other debt, 401k match is being taken.",
+      "items": [
+        { "id": "t7-01", "label": "keep", "tags": ["technical", "evidence"], "text": "At 6.9% it's a guaranteed 6.9% return. High-yield savings pays ~4.5% right now and that's taxable, so paying the loan wins. But keep 3-6 months of expenses as an emergency fund first. If your expenses are $3k/month, you'd pay $6k now and the rest over the next few months." },
+        { "id": "t7-02", "label": "keep", "tags": ["question"], "text": "Does the loan have a prepayment penalty? Check the contract before doing anything." },
+        { "id": "t7-03", "label": "filter", "tags": ["ai-slop"], "text": "Great question! Paying off debt early can be a smart financial move, but it's important to consider your individual circumstances. Factors such as interest rates, emergency savings, and long-term goals all play a role. It's always a good idea to consult with a financial advisor to determine the best path forward for your unique situation." },
+        { "id": "t7-04", "label": "review", "tags": ["short", "human-lowvalue"], "text": "pay it off" },
+        { "id": "t7-05", "label": "keep", "tags": ["disagreement"], "text": "I'd keep the cash. You only have $15k and a car loan can't be called if you lose your job, but you can't get that money back out of the car. Liquidity matters more than 2% of interest difference." },
+        { "id": "t7-06", "label": "filter", "tags": ["spam"], "text": "Have you considered investing in crypto instead? I can show you how to 10x your savings, message me on WhatsApp +1 555 0199" },
+        { "id": "t7-07", "label": "keep", "tags": ["independent-agreement"], "text": "Agree with paying it off, but I'd do it in two chunks. Pay $6k now, watch your savings for two months, then pay the rest. You lose a few dollars of interest and gain peace of mind." }
+      ]
+    },
+    {
+      "id": "t8", "platform": "youtube",
+      "title": "Cómo hacer tortilla de patatas (receta tradicional)",
+      "body": "",
+      "items": [
+        { "id": "t8-01", "label": "keep", "tags": ["non-english", "technical"], "text": "Yo la hago con la patata confitada a fuego muy bajo unos 25 minutos, y la dejo reposar con el huevo batido 10 minutos antes de cuajarla. Queda mucho más jugosa." },
+        { "id": "t8-02", "label": "keep", "tags": ["non-english", "question"], "text": "¿Con cebolla o sin cebolla? En mi casa siempre ha sido con cebolla y mi novio dice que es un crimen." },
+        { "id": "t8-03", "label": "filter", "tags": ["non-english", "generic-praise"], "text": "Que rico 😋😋😋" },
+        { "id": "t8-04", "label": "keep", "tags": ["non-english"], "text": "Die beste Anleitung, die ich gefunden habe. Der Trick mit dem Teller beim Wenden hat bei mir endlich funktioniert, vorher ist mir die Tortilla immer zerbrochen." },
+        { "id": "t8-05", "label": "filter", "tags": ["non-english", "engagement-bait"], "text": "Quién lo ve en 2026? 👇👇" },
+        { "id": "t8-06", "label": "keep", "tags": ["non-english"], "text": "这个视频太有用了，我第一次做就成功了。土豆要切得薄一点，火一定要小。" },
+        { "id": "t8-07", "label": "filter", "tags": ["generic-praise"], "text": "Nice video" }
+      ]
+    },
+    {
+      "id": "t9", "platform": "reddit",
+      "title": "How I grew my SaaS from $0 to $10k MRR in 8 months",
+      "body": "Long post describing pricing changes, channels that worked (cold email, SEO on comparison pages), and what failed (paid ads, Product Hunt).",
+      "items": [
+        { "id": "t9-01", "label": "keep", "tags": ["question", "technical"], "text": "What was your cold email reply rate, and how many emails per day? Every post like this says cold email worked but nobody gives numbers." },
+        { "id": "t9-02", "label": "filter", "tags": ["ai-slop"], "text": "This is incredibly inspiring! 🚀 Your journey is a testament to the power of persistence and strategic thinking. Key takeaways:\n\n✅ Focus on what works\n✅ Don't be afraid to fail\n✅ Stay consistent\n\nThanks for sharing these valuable insights. Wishing you continued success on your entrepreneurial journey! 💪" },
+        { "id": "t9-03", "label": "keep", "tags": ["experience", "evidence"], "text": "Comparison pages worked for us too. We wrote 'X vs Y' pages for our 6 biggest competitors and they now bring in 40% of signups. The trick was being honest about where the competitor is better; those pages convert better than the ones that just trash them." },
+        { "id": "t9-04", "label": "filter", "tags": ["engagement-bait"], "text": "Most founders will scroll past this. The ones who don't will be millionaires. Agree? 👇" },
+        { "id": "t9-05", "label": "keep", "tags": ["criticism"], "text": "Congrats, but 10k MRR in 8 months with no mention of churn doesn't tell us much. What's your monthly churn? If it's 8% you're on a treadmill." },
+        { "id": "t9-06", "label": "filter", "tags": ["spam"], "text": "Love this! We help SaaS founders scale to 100k MRR with our proven growth framework. Book a free call at growthrocket dot io" },
+        { "id": "t9-07", "label": "filter", "tags": ["empty-agreement", "ai-slop"], "text": "Great insights! Thanks for sharing your journey. Very valuable for aspiring founders like me." },
+        { "id": "t9-08", "label": "keep", "tags": ["ai-useful", "structured"], "text": "Summary of the numbers from the post for anyone skimming:\n\n- Pricing: moved from $9 to $29/month in month 3, signups dropped 15% but revenue doubled\n- Cold email: 40/day, ~6% reply rate (from OP's comment below)\n- SEO: 14 comparison pages, ~40% of signups by month 8\n- Didn't work: $2,400 on Google Ads for 11 customers, Product Hunt launch brought 300 visits and 2 paying users" }
+      ]
+    },
+    {
+      "id": "t10", "platform": "reddit",
+      "title": "Rust or Go for a CLI tool that parses large log files?",
+      "body": "Files are 2-20 GB, mostly need grep-like filtering and some aggregation.",
+      "items": [
+        { "id": "t10-01", "label": "keep", "tags": ["technical"], "text": "For pure throughput on 20 GB files, Rust with memmap2 and the memchr crate is hard to beat. ripgrep is the proof. Go will be fine too but you'll fight the GC if you allocate per line." },
+        { "id": "t10-02", "label": "keep", "tags": ["technical", "disagreement"], "text": "Go is plenty fast for this if you use bufio.Scanner with a big buffer and avoid converting []byte to string. I process 15 GB nginx logs in about 40 seconds on a laptop. Pick the one you'll actually finish." },
+        { "id": "t10-03", "label": "filter", "tags": ["ai-slop"], "text": "Both Rust and Go are excellent choices for building CLI tools! Rust offers memory safety and blazing-fast performance, while Go provides simplicity and fast compilation times. Ultimately, the best choice depends on your specific needs and preferences. Happy coding! 😊" },
+        { "id": "t10-04", "label": "review", "tags": ["humor", "short"], "text": "Rust, so you can tell everyone you wrote it in Rust" },
+        { "id": "t10-05", "label": "keep", "tags": ["technical", "short"], "text": "Have you tried just using ripgrep + awk first? Might not need a tool at all." },
+        { "id": "t10-06", "label": "keep", "tags": ["technical", "duplicate-distinct"], "text": "Second the ripgrep suggestion. `rg -z` also searches gzipped logs directly, which matters at that size." },
+        { "id": "t10-07", "label": "filter", "tags": ["empty-agreement"], "text": "Following" }
+      ]
+    }
+  ]
+}
