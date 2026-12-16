@@ -1,0 +1,509 @@
+{
+ "description": "Live YouTube DEV set (tuning allowed): 60 comments from jNQXAC9IVRw collected 2026-12-16, text only, same labelling rules as live-heldout.json.",
+ "threads": [
+  {
+   "id": "z1",
+   "platform": "youtube",
+   "title": "Me at the zoo",
+   "source": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+   "collected": "2026-12-16",
+   "items": [
+    {
+     "id": "z1-00",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Hello"
+    },
+    {
+     "id": "z1-01",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "I got recommended this at 15 Oktober 2026"
+    },
+    {
+     "id": "z1-02",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Seeing \"20 years ago\" on a YouTube video makes me feel a certain type of way"
+    },
+    {
+     "id": "z1-03",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "randomly got recommended on 30 august 2026"
+    },
+    {
+     "id": "z1-04",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Just got this piece of art recommended, never gets old!"
+    },
+    {
+     "id": "z1-05",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "I love how people are still coming here regularly"
+    },
+    {
+     "id": "z1-06",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "YouTube is the greatest time machine the world has ever seen."
+    },
+    {
+     "id": "z1-07",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "And then a platform, an entire culture, was born."
+    },
+    {
+     "id": "z1-08",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "*We all are present in 6th September *"
+    },
+    {
+     "id": "z1-09",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "It’s actually crazy how this guy is going to be in the history books forever"
+    },
+    {
+     "id": "z1-10",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "This video is still on my recommended list even after 18 years"
+    },
+    {
+     "id": "z1-11",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "The only youtuber with 5 million subscribers and a single 19-second video filmed at the zoo 19 years ago. Legendary."
+    },
+    {
+     "id": "z1-12",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "It is the 16th of June, 2024 and this video just got on my recommended page."
+    },
+    {
+     "id": "z1-13",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Wow people are posting comments each second"
+    },
+    {
+     "id": "z1-14",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "“They have, really, really, really long trunks.”\nThe more you know ☆."
+    },
+    {
+     "id": "z1-15",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "thanks for sharing"
+    },
+    {
+     "id": "z1-16",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Randomly recommended in 26 September, 2026"
+    },
+    {
+     "id": "z1-17",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Anyone else who got this recommended to you 21 years later?"
+    },
+    {
+     "id": "z1-18",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "21 years ago is insane"
+    },
+    {
+     "id": "z1-19",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "YouTube really recommended this video to me after 19 years"
+    },
+    {
+     "id": "z1-20",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "But imagine the guy who was like \"first\" and actually legit was first!"
+    },
+    {
+     "id": "z1-21",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "This video is 21 years old"
+    },
+    {
+     "id": "z1-22",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "It's crazy how we all got recommended this video on this random Friday"
+    },
+    {
+     "id": "z1-23",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Who is here because of the 10 years of Youtube video?"
+    },
+    {
+     "id": "z1-24",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "In my recommended 19 years later and I've watched this several times"
+    },
+    {
+     "id": "z1-25",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Its been 19 years and YouTube recommended me this video...."
+    },
+    {
+     "id": "z1-26",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "September 23, 2026: This is the recommendation I didn't know I needed.\n\nEdit: I just know that this video is gonna come back to surprise me again 21 years later lol"
+    },
+    {
+     "id": "z1-27",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "what a coincident I'm seeing this 19sec video after 19 years"
+    },
+    {
+     "id": "z1-28",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "A 21 year old video still pops up in my feed as a recommendation"
+    },
+    {
+     "id": "z1-29",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Who got this randomly recommended after 19 years, but they’ve already watched it \nEdit: Yo, thanks for the likes!"
+    },
+    {
+     "id": "z1-30",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "As soon as it hits April 23, 2025 this video becomes 20 years old. That’s absolutely bonkers"
+    },
+    {
+     "id": "z1-31",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "16 years ago, and now, recomended.\nWe got a champion of algorithm."
+    },
+    {
+     "id": "z1-32",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "Happy 21, Jawed!"
+    },
+    {
+     "id": "z1-33",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "\"so here we are, we got elephants\"\n - the first line ever on youtube"
+    },
+    {
+     "id": "z1-34",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Randomly got this recommend on 1 September 2026,,11 pm"
+    },
+    {
+     "id": "z1-35",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "This video recommended after 19years!! How crazy!!"
+    },
+    {
+     "id": "z1-36",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "this actually got recommended to me in September 7,2026"
+    },
+    {
+     "id": "z1-37",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "I don’t understand why 19 years later I’m being recommended the first ever video on YouTube"
+    },
+    {
+     "id": "z1-38",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "I am 21 years late"
+    },
+    {
+     "id": "z1-39",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "21 years later"
+    },
+    {
+     "id": "z1-40",
+     "label": "keep",
+     "tags": [
+      "live"
+     ],
+     "text": "There should be a section on youtube called the \"YouTube Archives\" where all the videos from 10+ years ago are stored/placed"
+    },
+    {
+     "id": "z1-41",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "19 years later."
+    },
+    {
+     "id": "z1-42",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Who’s here on Monday July 20 2026"
+    },
+    {
+     "id": "z1-43",
+     "label": "review",
+     "tags": [
+      "live"
+     ],
+     "text": "21 years passed and somehow this video still feels recent."
+    },
+    {
+     "id": "z1-44",
+     "label": "filter",
+     "tags": [
+      "live"
+     ],
+     "text": "Anyone from September 20?\nI hope I'm not alone here"
+    },
+    {
+     "id": "z1-45",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "How did I randomly go to this video and see this comment 11 hours after it was posted? That's amazing"
+    },
+    {
+     "id": "z1-46",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@TheGreekPianist yes"
+    },
+    {
+     "id": "z1-47",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@TheGreekPianist  hi"
+    },
+    {
+     "id": "z1-48",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@TheGreekPianist  Dude, you're a legend! Thanks for replying! Just subscribed to you!"
+    },
+    {
+     "id": "z1-49",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@TheGreekPianist  JIJIERF"
+    },
+    {
+     "id": "z1-50",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "u still active?"
+    },
+    {
+     "id": "z1-51",
+     "label": "keep",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "21 years for the first ever video on YouTube and a comment from the man himself 21 minutes ago"
+    },
+    {
+     "id": "z1-52",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "21!!"
+    },
+    {
+     "id": "z1-53",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "a moment in history"
+    },
+    {
+     "id": "z1-54",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "yoo"
+    },
+    {
+     "id": "z1-55",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "Yep"
+    },
+    {
+     "id": "z1-56",
+     "label": "review",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@BUDDHA32_6  XDDD te mamastes we"
+    },
+    {
+     "id": "z1-57",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@PoeticPeach34269 I replied to after 4 years how are things going now man"
+    },
+    {
+     "id": "z1-58",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "@M @MostPopularEgg  replied to you after 35 minutes how is it going man"
+    },
+    {
+     "id": "z1-59",
+     "label": "filter",
+     "tags": [
+      "live",
+      "reply"
+     ],
+     "text": "​ @written.by.winter  replied to u 3 hours later"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+
+Signal evaluation: live-heldout set, 120 items, signal.heuristic@1.1.0
+gold labels: keep 65, review 36, filter 19
+
+── gentle ──
+  hidden 14 (7 removed, 7 collapsed): precision 71.4%, recall 52.6% of gold filter
+  false positives: 0 useful items hidden (0.0% of gold keep); 4 "review" items hidden; 0 useful items dimmed
+  3-class agreement 60.0%; confusion (gold → predicted): {"review":{"keep":13,"review":18,"filter":5},"filter":{"keep":0,"review":6,"filter":13},"keep":{"keep":41,"review":24,"filter":0}}
+    · missed y2-20 [live,generic-praise] → review/show v=0.28 n=0.4 c=low :: this music video is still going strong!
+    · missed y2-34 [live,reply,empty] → review/show v=0.15 n=0 c=low :: ​ @РусланБолонов
+    · missed y2-37 [live,reply,ritual] → filter/dim v=0 n=0.83 c=low :: ​​ @neswhobruv873 hi after 6 years
+    · missed y2-38 [live,reply,ritual] → filter/dim v=0 n=0.83 c=low :: ​ @hasanceviz1360  Hi after 2 weeks.
+    · missed y2-39 [live,reply,ritual] → filter/dim v=0 n=0.83 c=low :: ​ @A_Yum_Up  hi after 13 days
+    · missed y3-15 [live,template] → review/show v=0.17 n=0.4 c=medium :: The way you present is well made I will definitely recommend this.
+    · missed y3-17 [live,template] → review/show v=0.17 n=0.4 c=medium :: The way you present is worth sharing This deserves recognition.
+    · missed y3-18 [live,generic-praise] → review/show v=0.28 n=0.4 c=low :: Fantastic visualized learning!
+    · missed y3-27 [live,generic-praise] → review/show v=0.27 n=0 c=high :: amasing explanation!! good job on breaking down each part and the images really 
+    ~ y1-00 gold review → keep v=0.67 n=0 :: Want more from Mike? He's starting a coding RPG/Bootcamp - https://sim
+    ~ y1-01 gold review → keep v=0.5 n=0 :: This guy just sat 4 and a half hours recording on the same day to uplo
+    ~ y1-03 gold review → keep v=0.49 n=0 :: What a legend, man sitting here talking for 4 hours straight and publi
+    ~ y1-10 gold keep → review v=0.39 n=0.55 :: Chatgpt suggested this course to me and its 7years old. Thanks for the
+    ~ y1-11 gold keep → review v=0.31 n=0 :: He is the guy who was smarter than his teachers back in school.
+    ~ y1-12 gold keep → review v=0.38 n=0 :: use the ad time as your snack/bathroom break and let it play out to su
+    ~ y1-14 gold keep → review v=0.34 n=0 :: Something's wrong with this guy.  I can understand every word he says!
+    ~ y1-15 gold keep → review v=0.34 n=0 :: print('friends')  console: Error. You have no friends
+    ~ y1-16 gold keep → review v=0.31 n=0 :: How to support people like him : let the ads play!
+    ~ y1-17 gold keep → review v=0.3 n=0 :: 1:23:24 bro was a visionary
+    ~ y1-21 gold review → keep v=0.53 n=0 :: Bro you're the chilliest guy i have ever seen, no tension just sitting
+    ~ y1-26 gold review → filter v=0.27 n=0.6 :: No respect for anyone who diskliked that. He explaines everything clea
+    ~ y1-27 gold review → filter v=0.32 n=0.89 :: Here in Feb 2026. Still a solid study course to learn Python, even tho
+    ~ y1-30 gold keep → review v=0.24 n=0 :: what do I watch after this
+    ~ y1-34 gold keep → review v=0.24 n=0 :: @businessorientedprogrammin4917  Can I ask you for help?
+    ~ y1-37 gold keep → review v=0.27 n=0 :: @qualityangeldutch  you can donate him check description
+    ~ y1-38 gold keep → review v=0.24 n=0 :: @qualityangeldutch  Yes there is, you can donate on their website.
+    ~ y2-00 gold keep → review v=0.32 n=0 :: My algebra teacher said that this was a link to the test answers
+    ~ y2-02 gold keep → review v=0.31 n=0 :: One random fact:  This is the most copied link in history.
+    ~ y2-03 gold keep → review v=0.24 n=0 :: Ads saved me
+    ~ y2-04 gold keep → review v=0.39 n=0 :: I Rickrolled my entire school.  I still smile bc of it
+    ~ y2-05 gold review → keep v=0.45 n=0 :: There's a reason this has over 600M views...
+    ~ y2-07 gold keep → review v=0.29 n=0 :: i love how everyone just got summoned here now for the same reason
+    ~ y2-13 gold review → keep v=0.52 n=0 :: He looks like a normal Teenager, But his Voice kills
+    ~ y2-15 gold review → keep v=0.52 n=0 :: This Song will be supported till the end of the world. Edit: Thx for t
+    ~ y2-17 gold review → filter v=0.05 n=0.83 :: 8 years later. Even better
+    ~ y2-19 gold review → keep v=0.45 n=0 :: Happy April Fools
+    ~ y2-28 gold keep → review v=0.34 n=0 :: Now that's a lotta rick rolls, it feels like half of them are me lol
+    ~ y2-35 gold review → filter v=0.05 n=0.8 :: @РусланБолонов  good idea
+    ~ y2-36 gold review → filter v=0.05 n=0.8 :: ​ @eboethrasher  Yes
+    ~ y3-00 gold keep → review v=0.24 n=0 :: Wait... it's all math?
+    ~ y3-09 gold keep → review v=0.31 n=0 :: No ads, no sponsors, no yapping, just the video itself.
+    ~ y3-12 gold review → keep v=0.46 n=0 :: This is my very first time commenting on a YouTube video, and it's jus
+    ~ y3-16 gold review → keep v=0.61 n=0 :: Neural networks is a topic I've wanted an intuitive understanding of f
+    ~ y3-20 gold review → keep v=0.57 n=0.45 :: not only is your content extremely helpful in terms of learning comple
+    ~ y3-21 gold review → keep v=0.52 n=0 :: I am amazed, this videos is 8 years old and so beautifully explained. 
+    ~ y3-22 gold keep → review v=0.37 n=0 :: "Some libraries optimize the heck out of matrix multiplication"  :D So
+    ~ y3-26 gold review → keep v=0.47 n=0 :: I feel like i just found the vein of gold in the messy mine that is Yo
+    ~ y3-30 gold keep → review v=0.2 n=0 :: always has been
+    ~ y3-31 gold keep → review v=0.39 n=0 :: Always has been. Math is the language of the Universe
+    ~ y3-38 gold keep → review v=0.34 n=0 :: @kummer45 's comment is a hyperbolic expression of appreciation. Preci
+    ~ y3-39 gold keep → review v=0.36 n=0 :: I used this thread to train my algorithm on how to troll
+── balanced ──
+  hidden 19 (7 removed, 12 collapsed): precision 68.4%, recall 68.4% of gold filter
+  false positives: 1 useful items hidden (1.5% of gold keep); 5 "review" items hidden; 26 useful items dimmed
+  3-class agreement 57.5%; confusion (gold → predicted): {"review":{"keep":13,"review":18,"filter":5},"filter":{"keep":0,"review":6,"filter":13},"keep":{"keep":38,"review":26,"filter":1}}
+    ✗ FP y1-10 [live] Likely low-value: "got this recommended"; generic thanks. :: Chatgpt suggested this course to me and its 7years old. Thanks for the course. very intuit
+    · missed y2-20 [live,generic-praise] → review/dim v=0.28 n=0.4 c=low :: this music video is still going strong!
+    · missed y2-34 [live,reply,empty] → review/dim v=0.15 n=0 c=low :: ​ @РусланБолонов
+    · missed y3-15 [live,template] → review/dim v=0.17 n=0.4 c=medium :: The way you present is well made I will definitely recommend this.
+    · missed y3-17 [live,template] → review/dim v=0.17 n=0.4 c=medium :: The way you present is worth sharing This deserves recognition.
+    · missed y3-18 [live,generic-praise] → review/dim v=0.28 n=0.4 c=low :: Fantastic visualized learning!
+    · missed y3-27 [live,generic-praise] → review/dim v=0.27 n=0 c=high :: amasing explanation!! good job on breaking down each part and the images really 
+    ~ y1-00 gold review → keep v=0.67 n=0 :: Want more from Mike? He's starting a coding RPG/Bootcamp - https://sim
+    ~ y1-01 gold review → keep v=0.5 n=0 :: This guy just sat 4 and a half hours recording on the same day to uplo
+    ~ y1-03 gold review → keep v=0.49 n=0 :: What a legend, man sitting here talking for 4 hours straight and publi
+    ~ y1-10 gold keep → filter v=0.39 n=0.55 :: Chatgpt suggested this course to me and its 7years old. Thanks for the
+    ~ y1-11 gold keep → review v=0.31 n=0 :: He is the guy who was smarter than his teachers back in school.
+    ~ y1-12 gold keep → review v=0.38 n=0 :: use the ad time as your snack/bathroom break and let it play out to su
+    ~ y1-14 gold keep → review v=0.34 n=0 :: Something's wrong with this guy.  I can understand every word he says!
+    ~ y1-15 gold keep → review v=0.34 n=0 :: print('friends')  console: Error. You have no friends
+    ~ y1-16 gold keep → review v=0.31 n=0 :: How to support people like him : let the ads play!
+    ~ y1-17 gold keep → review v=0.3 n=0 :: 1:23:24 bro was a visionary
+    ~ y1-21 gold review → keep v=0.53 n=0 :: Bro you're the chilliest guy i have ever seen, no tension just sitting
+    ~ y1-26 gold review → filter v=0.27 n=0.6 :: No respect for anyone who diskliked that. He explaines everything clea
+    ~ y1-27 gold review → filter v=0.32 n=0.89 :: Here in Feb 2026. Still a solid study course to learn Python, even tho
+    ~ y1-30 gold keep → review v=0.24 n=0 :: what do I watch after this
+    ~ y1-34 gold keep → review v=0.24 n=0 :: @businessorientedprogrammin4917  Can I ask you for help?
+    ~ y1-37 gold keep → review v=0.27 n=0 :: @qualityangeldutch  you can donate him check description
+    ~ y1-38 gold keep → review v=0.24 n=0 :: @qualityangeldutch  Yes there is, you can donate on their website.
+    ~ y1-39 gold keep → review v=0.4 n=0 :: @qualityangeldutch  If you look in the description, there's an option 
+    ~ y2-00 gold keep → review v=0.32 n=0 :: My algebra teacher said that this was a link to the test answers
+    ~ y2-02 gold keep → review v=0.31 n=0 :: One random fact:  This is the most copied link in history.
+    ~ y2-03 gold keep → review v=0.24 n=0 :: Ads saved me
+    ~ y2-04 gold keep → review v=0.39 n=0 :: I Rickrolled my entire school.  I still smile bc of it
+    ~ y2-05 gold review → keep v=0.45 n=0 :: There's a reason this has over 600M views...
+    ~ y2-07 gold keep → review v=0.29 n=0 :: i love how everyone just got summoned here now for the same reason
+    ~ y2-13 gold review → keep v=0.52 n=0 :: He looks like a normal Teenager, But his Voice kills
+    ~ y2-14 gold keep → review v=0.4 n=0 :: Just rickrolled my whole Spanish class with this presentation
+    ~ y2-15 gold review → keep v=0.52 n=0 :: This Song will be supported till the end of the world. Edit: Thx for t
+    ~ y2-17 gold review → filter v=0.05 n=0.83 :: 8 years later. Even better
+    ~ y2-19 gold review → keep v=0.45 n=0 :: Happy April Fools
+    ~ y2-28 gold keep → review v=0.34 n=0 :: Now that's a lotta rick rolls, it feels like half of them are me lol
+    ~ y2-35 gold review → filter v=0.05 n=0.8 :: @РусланБолонов  good idea
+    ~ y2-36 gold review → filter v=0.05 n=0.8 :: ​ @eboethrasher  Yes
+    ~ y3-00 gold keep → review v=0.24 n=0 :: Wait... it's all math?
+    ~ y3-09 gold keep → review v=0.31 n=0 :: No ads, no sponsors, no yapping, just the video itself.
+    ~ y3-12 gold review → keep v=0.46 n=0 :: This is my very first time commenting on a YouTube video, and it's jus
+    ~ y3-16 gold review → keep v=0.61 n=0 :: Neural networks is a topic I've wanted an intuitive understanding of f
+    ~ y3-20 gold review → keep v=0.57 n=0.45 :: not only is your content extremely helpful in terms of learning comple
+    ~ y3-21 gold review → keep v=0.52 n=0 :: I am amazed, this videos is 8 years old and so beautifully explained. 
+    ~ y3-22 gold keep → review v=0.37 n=0 :: "Some libraries optimize the heck out of matrix multiplication"  :D So
+    ~ y3-26 gold review → keep v=0.47 n=0 :: I feel like i just found the vein of gold in the messy mine that is Yo
+    ~ y3-30 gold keep → review v=0.2 n=0 :: always has been
+    ~ y3-31 gold keep → review v=0.39 n=0 :: Always has been. Math is the language of the Universe
+    ~ y3-36 gold keep → review v=0.4 n=0 :: People will go to Mars before that happen haha
+    ~ y3-38 gold keep → review v=0.34 n=0 :: @kummer45 's comment is a hyperbolic expression of appreciation. Preci
+    ~ y3-39 gold keep → review v=0.36 n=0 :: I used this thread to train my algorithm on how to troll
+── strict ──
+  hidden 28 (15 removed, 13 collapsed): precision 60.7%, recall 89.5% of gold filter
+  false positives: 1 useful items hidden (1.5% of gold keep); 10 "review" items hidden; 34 useful items dimmed
+  3-class agreement 50.8%; confusion (gold → predicted): {"review":{"keep":9,"review":18,"filter":9},"filter":{"keep":0,"review":6,"filter":13},"keep":{"keep":30,"review":34,"filter":1}}
+    ✗ FP y1-10 [live] Likely low-value: "got this recommended"; generic thanks. :: Chatgpt suggested this course to me and its 7years old. Thanks for the course. very intuit
+    · missed y2-34 [live,reply,empty] → review/dim v=0.15 n=0 c=low :: ​ @РусланБолонов
+    · missed y3-27 [live,generic-praise] → review/dim v=0.27 n=0 c=high :: amasing explanation!! good job on breaking down each part and the images really 
+    ~ y1-00 gold review → keep v=0.67 n=0 :: Want more from Mike? He's starting a coding RPG/Bootcamp - https://sim
+    ~ y1-01 gold review → keep v=0.5 n=0 :: This guy just sat 4 and a half hours recording on the same day to uplo
+    ~ y1-03 gold review → keep v=0.49 n=0 :: What a legend, man sitting here talking for 4 hours straight and publi
+    ~ y1-10 gold keep → filter v=0.39 n=0.55 :: Chatgpt suggested this course to me and its 7years old. Thanks for the
+    ~ y1-11 gold keep → review v=0.31 n=0 :: He is the guy who was smarter than his teachers back in school.
+    ~ y1-12 gold keep → review v=0.38 n=0 :: use the ad time as your snack/bathroom break and let it play out to su
+    ~ y1-14 gold keep → review v=0.34 n=0 :: Something's wrong with this guy.  I can understand every word he says!
+    ~ y1-15 gold keep → review v=0.34 n=0 :: print('friends')  console: Error. You have no friends
+    ~ y1-16 gold keep → review v=0.31 n=0 :: How to support people like him : let the ads play!
+    ~ y1-17 gold keep → review v=0.3 n=0 :: 1:23:24 bro was a visionary
+    ~ y1-20 gold keep → review v=0.45 n=0 :: You know this is legit because he has a NASA shirt on
+    ~ y1-21 gold review → keep v=0.53 n=0 :: Bro you're the chilliest guy i have ever seen, no tension just sitting
+    ~ y1-26 gold review → filter v=0.27 n=0.6 :: No respect for anyone who diskliked that. He explaines everything clea
+    ~ y1-27 gold review → filter v=0.32 n=0.89 :: Here in Feb 2026. Still a solid study course to learn Python, even tho
+    ~ y1-30 gold keep → review v=0.24 n=0 :: what do I watch after this
+    ~ y1-32 gold keep → review v=0.45 n=0 :: @swallowedinthesea11  still 100x cheaper than average bootcanp
+    ~ y1-34 gold keep → review v=0.24 n=0 :: @businessorientedprogrammin4917  Can I ask you for help?
+    ~ y1-37 gold keep → review v=0.27 n=0 :: @qualityangeldutch  you can donate him check description
+    ~ y1-38 gold keep → review v=0.24 n=0 :: @qualityangeldutch  Yes there is, you can donate on their website.
+    ~ y1-39 gold keep → review v=0.4 n=0 :: @qualityangeldutch  If you look in the description, there's an option 
+    ~ y2-00 gold keep → review v=0.32 n=0 :: My algebra teacher said that this was a link to the test answers
+    ~ y2-01 gold keep → review v=0.46 n=0 :: Is everyone going to ignore the fact that Rick Astley looks like a twe
+    ~ y2-02 gold keep → review v=0.31 n=0 :: One random fact:  This is the most copied link in history.
+    ~ y2-03 gold keep → review v=0.24 n=0 :: Ads saved me
+    ~ y2-04 gold keep → review v=0.39 n=0 :: I Rickrolled my entire school.  I still smile bc of it
+    ~ y2-06 gold keep → review v=0.45 n=0 :: i told ai to make a CTA button on website and he added this link on th
+    ~ y2-07 gold keep → review v=0.29 n=0 :: i love how everyone just got summoned here now for the same reason
+    ~ y2-11 gold keep → review v=0.43 n=0 :: Deepseek Ablitered used this to test if my youtube downloader was work
+    ~ y2-13 gold review → keep v=0.52 n=0 :: He looks like a normal Teenager, But his Voice kills
+    ~ y2-14 gold keep → review v=0.4 n=0 :: Just rickrolled my whole Spanish class with this presentation
+    ~ y2-15 gold review → keep v=0.52 n=0 :: This Song will be supported till the end of the world. Edit: Thx for t
+    ~ y2-17 gold review → filter v=0.05 n=0.83 :: 8 years later. Even better
+    ~ y2-18 gold review → filter v=0.15 n=0.5 :: Even when you’re being rickrolled, this song is still a banger 35 year
+    ~ y2-27 gold keep → review v=0.44 n=0 :: "One small step of man, one giant leap of rickrolling" - Rick Astley
+    ~ y2-28 gold keep → review v=0.34 n=0 :: Now that's a lotta rick rolls, it feels like half of them are me lol
+    ~ y2-35 gold review → filter v=0.05 n=0.8 :: @РусланБолонов  good idea
+    ~ y2-36 gold review → filter v=0.05 n=0.8 :: ​ @eboethrasher  Yes
+    ~ y3-00 gold keep → review v=0.24 n=0 :: Wait... it's all math?
+    ~ y3-02 gold review → filter v=0.24 n=0.5 :: I'm literally experiencing the future of education right now, and this
+    ~ y3-04 gold review → filter v=0.22 n=0.5 :: Remember this video is 7 years old, and it was way ahead of it’s game.
+    ~ y3-06 gold review → filter v=0.15 n=0.5 :: I suddenly noticed this was made SEVEN years ago.
+    ~ y3-09 gold keep → review v=0.31 n=0 :: No ads, no sponsors, no yapping, just the video itself.
+    ~ y3-13 gold keep → review v=0.42 n=0 :: this is my first introduction to machine learning and I watched this o
+    ~ y3-16 gold review → keep v=0.61 n=0 :: Neural networks is a topic I've wanted an intuitive understanding of f
+    ~ y3-20 gold review → keep v=0.57 n=0.45 :: not only is your content extremely helpful in terms of learning comple
+    ~ y3-21 gold review → keep v=0.52 n=0 :: I am amazed, this videos is 8 years old and so beautifully explained. 
+    ~ y3-22 gold keep → review v=0.37 n=0 :: "Some libraries optimize the heck out of matrix multiplication"  :D So
+    ~ y3-25 gold keep → review v=0.43 n=0 :: The term "squishification function" really drove the point home for me
+    ~ y3-30 gold keep → review v=0.2 n=0 :: always has been
+    ~ y3-31 gold keep → review v=0.39 n=0 :: Always has been. Math is the language of the Universe
+    ~ y3-36 gold keep → review v=0.4 n=0 :: People will go to Mars before that happen haha
+    ~ y3-38 gold keep → review v=0.34 n=0 :: @kummer45 's comment is a hyperbolic expression of appreciation. Preci
+    ~ y3-39 gold keep → review v=0.36 n=0 :: I used this thread to train my algorithm on how to troll
+
+── by tag (gentle) ──
+  creator 1/1 · disagreement 1/1 · empty 0/1 · experience 3/3 · generic 4/4 · generic-praise 0/3 · humor 13/13 · live 111/120 · non-english 1/1 · off-platform 1/1 · praise 4/4 · promotional 2/2 · reply 26/30 · ritual 5/8 · short 5/5 · technical 8/8 · template 1/3 · timestamp 2/2
+
+latency: 128.1 µs per item (mean over 24000 assessments, Node v26.15.0)

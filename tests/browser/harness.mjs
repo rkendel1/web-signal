@@ -57,15 +57,38 @@ export async function launch({ extension, profile, offline = false }) {
   return { context, worker, id, refused, served, close: () => context.close() };
 }
 
-/** The state of every fixture comment: what Signal did with its body, and whether a marker is beside it. */
+/**
+ * The state of every fixture comment: what Signal did with it (remove / collapse / dim / show), whether its text is
+ * rendered, whether it takes up space, and whether one of Signal's notes is beside it.
+ */
 export async function states(page) {
   return page.$$eval("[data-eval]", (els) =>
     els.map((el) => {
-      const body = el.matches("shreddit-comment") ? el.querySelector(':scope > div[slot="comment"]') : el.querySelector("#expander");
-      return { id: el.getAttribute("data-eval"), gold: el.getAttribute("data-gold"), state: body?.getAttribute("data-signal-state") ?? "show", visible: body ? getComputedStyle(body).display !== "none" : null, seen: el.hasAttribute("data-signal-seen"), marked: Boolean(body?.previousElementSibling?.hasAttribute("data-signal-mark")) };
+      const T = "data-signal-t";
+      const thread = el.id === "comment" ? el.closest("ytd-comment-thread-renderer") : null;
+      const target = [el, thread, el.querySelector(':scope > div[slot="comment"]')].find((x) => x?.hasAttribute(T));
+      const body = el.matches("shreddit-comment") ? el.querySelector(':scope > div[slot="comment"]') : el.querySelector("#content-text");
+      const before = (target ?? el).previousElementSibling;
+      return {
+        id: el.getAttribute("data-eval"),
+        gold: el.getAttribute("data-gold"),
+        state: target?.getAttribute(T) ?? "show",
+        hidden: ["remove", "collapse"].includes(target?.getAttribute(T)),
+        visible: body ? body.getClientRects().length > 0 : null,
+        height: Math.round((thread ?? el).getBoundingClientRect().height),
+        seen: el.hasAttribute("data-signal-seen"),
+        marked: Boolean(before?.hasAttribute("data-signal-mark")),
+      };
     }),
   );
 }
+
+/** The page script's status, as the popup gets it. */
+export const pageStatus = (browser, page) =>
+  browser.worker.evaluate(async (url) => {
+    const [tab] = await chrome.tabs.query({ url });
+    return chrome.tabs.sendMessage(tab.id, { type: "signal.status" });
+  }, page.url());
 
 export const rmrf = (dir) => rmSync(dir, { recursive: true, force: true });
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

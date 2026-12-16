@@ -40,6 +40,14 @@ export async function revealInPage(tab: ActiveTab, key: string): Promise<void> {
   await chrome().tabs.sendMessage(tab.id, { type: "signal.reveal", key }).catch(() => undefined);
 }
 
+export async function showAllInPage(tab: ActiveTab, on: boolean): Promise<void> {
+  await chrome().tabs.sendMessage(tab.id, { type: "signal.showAll", on }).catch(() => undefined);
+}
+
+export async function undoInPage(tab: ActiveTab): Promise<void> {
+  await chrome().tabs.sendMessage(tab.id, { type: "signal.undo" }).catch(() => undefined);
+}
+
 export const reloadTab = (tab: ActiveTab): Promise<void> => chrome().tabs.reload(tab.id);
 
 /** Whether the person has allowed Signal on every supported site. */

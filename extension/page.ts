@@ -15,9 +15,11 @@ if (g.__signalRuntime === undefined) {
   if (runtime) {
     void runtime.start();
     (globalThis as unknown as { chrome: RuntimeChrome }).chrome.runtime.onMessage.addListener((message, _sender, respond) => {
-      const m = message as { type?: string; key?: string } | null;
+      const m = message as { type?: string; key?: string; on?: boolean } | null;
       if (m?.type === "signal.status") respond(runtime.status() satisfies PageStatus);
       else if (m?.type === "signal.reveal" && typeof m.key === "string") respond(runtime.reveal(m.key));
+      else if (m?.type === "signal.showAll") respond(runtime.showAll(m.on === true));
+      else if (m?.type === "signal.undo") respond(runtime.undo());
       else return false;
       return false;
     });

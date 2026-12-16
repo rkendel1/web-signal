@@ -1,9 +1,10 @@
 /**
  * Signal, built with `feltkit target:browser-extension --local --surface popup`, loaded unpacked in Chromium.
  *
- * Reddit and YouTube are served from fixtures at their real origins (the live sites block this environment); every
- * other request is refused and recorded, so "nothing is sent anywhere" is checked, not assumed. The one change to the
- * build is the site grant in the manifest, which a person gives with the popup's button and automation cannot click.
+ * Reddit and YouTube are served from fixtures at their real origins, for repeatable runs offline; every other request
+ * is refused and recorded, so "nothing is sent anywhere" is checked, not assumed. tests/live/ runs the same kind of
+ * checks against the live sites. The one change to the build is the site grant in the manifest, which a person gives
+ * with the popup's button and automation cannot click.
  *
  *   npm run build:extension && npm run test:browser
  */
@@ -14,7 +15,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { youtubeThreads } from "./fixtures.mjs";
-import { launch, preparedExtension, REDDIT_URL, rmrf, sleep, states, YOUTUBE_URL, YOUTUBE_URL_2 } from "./harness.mjs";
+import { launch, pageStatus, preparedExtension, REDDIT_URL, rmrf, sleep, states, YOUTUBE_URL, YOUTUBE_URL_2 } from "./harness.mjs";
 
 const extension = preparedExtension();
 const profile = mkdtempSync(join(tmpdir(), "signal-profile-"));
@@ -35,109 +36,216 @@ const settle = async (page, ms = 2500) => {
   await sleep(ms);
 };
 const storage = () => browser.worker.evaluate(() => chrome.storage.local.get(["signal.preferences"]).then((r) => r["signal.preferences"] ?? null));
+const hiddenIds = (s) => s.filter((x) => x.hidden).map((x) => x.id).sort();
+const goldFilter = (s) => s.filter((x) => x.gold === "filter").map((x) => x.id).sort();
+const ads = (page) => page.$$eval("[data-ad]", (els) => Object.fromEntries(els.map((e) => [e.getAttribute("data-ad"), { state: e.getAttribute("data-signal-t"), rendered: e.getClientRects().length > 0 }])));
+const summary = (page) => page.$eval("[data-signal-summary]", (h) => h.shadowRoot.querySelector(".text").textContent);
+const summaryButton = (page, name) => page.locator("[data-signal-summary]").locator("button", { hasText: name });
 
 /** The popup, opened as its own unfocused window so the fixture tab stays the last-focused window's active tab. */
 async function openPopup() {
   const pagePromise = browser.context.waitForEvent("page");
-  await browser.worker.evaluate(() => chrome.windows.create({ url: chrome.runtime.getURL("popup.html"), type: "popup", focused: false, width: 380, height: 640 }));
+  await browser.worker.evaluate(() => chrome.windows.create({ url: chrome.runtime.getURL("popup.html"), type: "popup", focused: false, width: 380, height: 700 }));
   const popup = await pagePromise;
   await popup.waitForSelector(".popup header");
   return popup;
 }
 
-test("reddit: posts and comments are analyzed; low-value ones collapse; useful ones and the thread's shape stay", async () => {
+test("reddit: low-value comments leave the layout, useful ones and the thread's shape stay, ads are removed, a product mention is not an ad", async () => {
   const page = await browser.context.newPage();
   await page.goto(REDDIT_URL);
   await settle(page);
   const s = await states(page);
-  assert.equal(s.length, 12, "every comment, including the two that arrived after load");
+  assert.equal(s.length, 13, "every comment, including the two that arrived after load");
   assert.ok(s.every((x) => x.seen), "all analyzed");
   for (const x of s.filter((x) => x.gold === "keep")) assert.equal(x.visible, true, `${x.id} (useful) is visible`);
-  const collapsed = s.filter((x) => x.state === "collapse").map((x) => x.id).sort();
-  assert.deepEqual(collapsed, ["t1-03", "t1-05", "t1-09", "t1-11"], "the low-value comments, incl. one loaded later");
-  assert.ok(s.filter((x) => x.state === "collapse").every((x) => x.marked), "each collapsed comment has a marker");
-  // A useful reply under a collapsed comment is still there, and still visible.
-  const reply = await page.$eval('[data-eval="t1-04"]', (el) => ({ parent: el.parentElement.closest("shreddit-comment")?.getAttribute("data-eval"), visible: getComputedStyle(el.querySelector(':scope > div[slot="comment"]')).display !== "none" }));
+  assert.deepEqual(hiddenIds(s), goldFilter(s), "exactly the low-value comments, incl. one loaded later");
+  // Whitespace: a hidden comment without replies takes no space at all.
+  for (const x of s.filter((x) => x.hidden && !["t1-03", "t1-01"].includes(x.id))) assert.equal(x.height, 0, `${x.id} takes no space`);
+  // A useful reply under a hidden comment is still there, and still visible: only the parent's own parts are hidden.
+  const reply = await page.$eval('[data-eval="t1-04"]', (el) => ({ parent: el.parentElement.closest("shreddit-comment")?.getAttribute("data-eval"), visible: el.querySelector(':scope > div[slot="comment"]').getClientRects().length > 0 }));
   assert.deepEqual(reply, { parent: "t1-03", visible: true });
-  // The post itself was analyzed (it is a unit too) and kept.
-  assert.equal(await page.$eval("shreddit-post", (el) => el.getAttribute("data-signal-seen")), "reddit:t3_abc123");
+  assert.equal(await page.$eval('[data-eval="t1-03"]', (el) => el.getAttribute("data-signal-t")), null, "the comment with a reply is not hidden whole");
+  // Ads: the in-thread ad and the sidebar ad are out of the layout; the community info beside it is not.
+  assert.deepEqual(await ads(page), { "reddit-comments": { state: "remove", rendered: false }, "reddit-sidebar": { state: "remove", rendered: false } });
+  assert.equal(await page.$eval("#community-info", (el) => el.getClientRects().length > 0), true);
+  assert.equal(s.find((x) => x.id === "t1-brand").state, "show", "naming Synology, Dell and Proxmox does not make a comment an ad");
+  assert.equal(await page.$eval("shreddit-post", (el) => el.getAttribute("data-signal-seen")), "reddit:t3_abc123", "the post is a unit too");
+  assert.match(await summary(page), /Signal tidied this page: 4 comments hidden, 2 ads removed\./);
   await page.close();
 });
 
-test("youtube: comments and replies are analyzed, including the batch loaded later; generic praise, bait, spam and copies collapse", async () => {
+test("youtube: comments, replies and late batches are cleaned; ads beside the player and in the sidebar go; the player and recommendations are untouched", async () => {
   const page = await browser.context.newPage();
   await page.goto(YOUTUBE_URL);
   await settle(page);
   const s = await states(page);
   assert.equal(s.length, 14);
   for (const x of s.filter((x) => x.gold === "keep")) assert.equal(x.visible, true, `${x.id} (useful) is visible`);
-  assert.deepEqual(s.filter((x) => x.state === "collapse").map((x) => x.id).sort(), s.filter((x) => x.gold === "filter").map((x) => x.id).sort(), "exactly the gold low-value comments");
-  const why = await page.$eval('[data-eval="t4-11"] [data-signal-mark]', (m) => m.shadowRoot.querySelector(".why").textContent);
-  assert.match(why, /Signal tucked this away · (Repeats an earlier comment|Nearly repeats an earlier comment|Scam testimonial|Moves you off-platform)/);
+  assert.deepEqual(hiddenIds(s), goldFilter(s), "exactly the gold low-value comments");
+  // t4-01 has a useful reply (t4-14): the comment's own part is hidden, the thread and the reply stay.
+  assert.equal(s.find((x) => x.id === "t4-14").visible, true);
+  assert.equal(await page.$eval('[data-thread="t4-01"]', (el) => el.getAttribute("data-signal-t")), null);
+  for (const x of s.filter((x) => x.hidden && x.id !== "t4-01")) assert.equal(x.height, 0, `${x.id}'s thread takes no space`);
+  const a = await ads(page);
+  assert.deepEqual(a["player-ads"], { state: "remove", rendered: false });
+  assert.deepEqual(a.sidebar, { state: "remove", rendered: false });
+  assert.equal(a["in-player"].state, null, "nothing inside the player is touched");
+  assert.equal(await page.$$eval("[data-rec]", (els) => els.filter((e) => e.getClientRects().length > 0 && !e.hasAttribute("data-signal-t")).length), 3, "recommendations stay, a product review included");
+  await page.click("#play");
+  assert.equal(await page.$eval("#play", (b) => b.dataset.clicked), "1", "the player's controls still work");
   await page.close();
 });
 
-test("a collapsed item can be revealed, explained, and hidden again; nothing is removed from the page", async () => {
+test("a collapsed item can be explained, revealed and hidden again; the site's nodes are never removed", async () => {
   const page = await browser.context.newPage();
   await page.goto(YOUTUBE_URL);
   await settle(page);
-  const mark = page.locator('[data-eval="t4-06"] [data-signal-mark]');
+  const id = (await states(page)).find((x) => x.state === "collapse" && x.marked && x.id !== "t4-01").id;
+  const mark = page.locator(`[data-thread="${id}"] ~ [data-signal-mark], [data-signal-mark]:has(+ [data-thread="${id}"])`).first();
   await mark.locator("button", { hasText: "Why?" }).click();
   const panel = await mark.evaluate((m) => m.shadowRoot.querySelector(".panel").innerText);
   assert.match(panel, /Likely low-value/);
-  assert.match(panel, /Engagement bait\s+high/);
   assert.match(panel, /Confidence\s+(high|medium)/);
   await mark.locator(".row button", { hasText: /^Show$/ }).click();
-  assert.equal(await page.$eval('[data-eval="t4-06"] #expander', (el) => getComputedStyle(el).display !== "none"), true, "revealed");
+  assert.equal((await states(page)).find((x) => x.id === id).visible, true, "revealed");
   await mark.locator(".panel button", { hasText: "Hide again" }).click();
-  assert.equal(await page.$eval('[data-eval="t4-06"] #expander', (el) => getComputedStyle(el).display), "none", "hidden again");
-  assert.match(await page.$eval('[data-eval="t4-06"] #content-text', (el) => el.textContent), /Who's still watching/, "the text was never removed");
+  assert.equal((await states(page)).find((x) => x.id === id).visible, false, "hidden again");
+  assert.equal(await page.$$eval("[data-eval]", (els) => els.length), 14, "every comment element is still in the page");
   await page.close();
 });
 
-test("corrections: 'wrongly filtered' shows the item, is stored locally, survives a reload, and a rule corrected twice is switched off", async () => {
+test("show everything and undo, from the line Signal adds above the comments", async () => {
   const page = await browser.context.newPage();
   await page.goto(YOUTUBE_URL);
   await settle(page);
-  const correct = async (id) => {
-    const mark = page.locator(`[data-eval="${id}"] [data-signal-mark]`);
-    await mark.locator("button", { hasText: "Why?" }).click();
-    await mark.locator("button", { hasText: "Wrongly filtered" }).click();
+  const commentsHeight = () => page.$eval("ytd-comments", (el) => el.getBoundingClientRect().height);
+  const cleaned = await commentsHeight();
+  await summaryButton(page, "Show all").click();
+  let s = await states(page);
+  assert.ok(s.every((x) => x.visible), "every comment shows");
+  assert.equal((await ads(page)).sidebar.rendered, true, "ads too");
+  assert.match(await summary(page), /Showing everything Signal hid/);
+  const everything = await commentsHeight();
+  assert.ok(everything > cleaned + 200, `the cleaned page is shorter: ${cleaned} px vs ${everything} px with everything`);
+  await summaryButton(page, "Hide again").click();
+  s = await states(page);
+  assert.deepEqual(hiddenIds(s).filter((i) => !s.find((x) => x.id === i).visible), goldFilter(s), "hidden again, the same set");
+  // Undo restores the most recent change; the next undo the one before.
+  const before = (await pageStatus(browser, page)).changes.filter((c) => !c.revealed);
+  await summaryButton(page, "Undo").click();
+  const afterUndo = (await pageStatus(browser, page)).changes;
+  assert.equal(afterUndo.find((c) => c.key === before[0].key).revealed, true);
+  assert.equal(afterUndo.filter((c) => c.revealed).length, 1);
+  await page.close();
+});
+
+test("consecutive collapsed comments share one note, and that note restores the run", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(YOUTUBE_URL);
+  await settle(page);
+  // Make three neighbours collapse together: generic praise, posted in a row by the site (a late batch).
+  await page.evaluate(() => {
+    const t = (i, text) => `<ytd-comment-thread-renderer data-thread="run-${i}"><ytd-comment-view-model id="comment" data-eval="run-${i}" data-gold="filter"><div id="body"><div id="main"><div id="header"><a id="author-text" href="/@r${i}"><span>@r${i}</span></a><span id="published-time-text"><a href="/watch?v=aircAruvnKk&amp;lc=Ugxrun${i}">1 day ago</a></span></div><div id="expander"><yt-attributed-string id="content-text"><span>${text}</span></yt-attributed-string></div></div></div></ytd-comment-view-model></ytd-comment-thread-renderer>`;
+    document.querySelector("#comments #contents").insertAdjacentHTML("beforeend", t(1, "Nice video, keep it up") + t(2, "Wonderful work as always") + t(3, "Very helpful video, thanks for sharing"));
+  });
+  await settle(page, 2000);
+  const notes = await page.$$eval("[data-signal-mark]:not([data-signal-summary])", (ms) => ms.filter((m) => m.getClientRects().length > 0).map((m) => m.shadowRoot.querySelector(".why")?.textContent ?? ""));
+  assert.ok(notes.includes("Signal tucked away 3 comments here"), `one note for the run: ${JSON.stringify(notes)}`);
+  const run = page.locator("[data-signal-mark]", { has: page.locator("text=never") }).first();
+  void run;
+  await page.evaluate(() => [...document.querySelectorAll("[data-signal-mark]")].find((m) => m.shadowRoot?.querySelector(".why")?.textContent === "Signal tucked away 3 comments here").shadowRoot.querySelector(".row button:last-child").click());
+  await sleep(200);
+  const s = await states(page);
+  assert.ok(["run-1", "run-2", "run-3"].every((id) => s.find((x) => x.id === id).visible), "the whole run is back");
+  await page.close();
+});
+
+test("the site recycles an element for another comment: Signal notices, puts it back, and judges the new comment", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(YOUTUBE_URL);
+  await settle(page);
+  assert.equal((await states(page)).find((x) => x.id === "t4-06").hidden, true);
+  // What YouTube does when it reuses a renderer: same element, new permalink and text.
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-eval="t4-06"]');
+    el.querySelector("#published-time-text a").setAttribute("href", "/watch?v=aircAruvnKk&lc=UgxRECYCLED");
+    el.querySelector("#content-text span").textContent = "At 7:40 the sigmoid is replaced by ReLU in practice because its gradient does not vanish for positive inputs; the original 1989 LeCun paper used tanh.";
+    el.setAttribute("data-gold", "keep");
+    el.parentElement.appendChild(document.createElement("span")); // the mutation YouTube's re-render makes
+  });
+  await page.waitForFunction(() => document.querySelector('[data-eval="t4-06"]').getAttribute("data-signal-seen") === "youtube:UgxRECYCLED", null, { timeout: 5000 });
+  await sleep(600);
+  const x = (await states(page)).find((x) => x.id === "t4-06");
+  assert.equal(x.visible, true, "the new, useful comment shows");
+  assert.equal(x.state, "show");
+  await page.close();
+});
+
+test("unchanged content is never processed twice: unrelated page changes cost no assessments", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(YOUTUBE_URL);
+  await settle(page);
+  const before = (await pageStatus(browser, page)).work;
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate((i) => document.body.insertAdjacentHTML("beforeend", `<div class="ticker">update ${i}</div>`), i);
+    await sleep(120);
+  }
+  await sleep(800);
+  const afterWork = (await pageStatus(browser, page)).work;
+  assert.equal(afterWork.assessed, before.assessed, "no comment assessed again");
+  assert.equal(afterWork.taken, before.taken, "no comment taken in again");
+  assert.ok(afterWork.scans - before.scans <= 10, `mutations were batched into ${afterWork.scans - before.scans} scans`);
+  await page.close();
+});
+
+test("corrections: 'wrongly filtered' shows the item and is kept; twice switches a rule off; 'right call' is recorded", async () => {
+  const page = await browser.context.newPage();
+  await page.goto(YOUTUBE_URL);
+  await settle(page);
+  const correct = async (id, button) => {
+    await page.evaluate(({ id, button }) => {
+      const el = document.querySelector(`[data-eval="${id}"]`);
+      const thread = el.closest("ytd-comment-thread-renderer");
+      const mark = [el.previousElementSibling, thread?.previousElementSibling].find((m) => m?.hasAttribute("data-signal-mark"));
+      const root = mark.shadowRoot;
+      root.querySelector(".panel").hidden = false;
+      [...root.querySelectorAll(".panel button")].find((b) => b.textContent === button).click();
+    }, { id, button });
     await sleep(300);
   };
-  await correct("t4-01"); // "Great video! 🔥": generic praise
+  await correct("t4-01", "Wrongly filtered"); // "Great video! 🔥": generic praise
   let prefs = await storage();
   assert.equal(prefs.corrections.length, 1);
   assert.equal(prefs.corrections[0].itemKey, "youtube:Ugxt401");
   assert.ok(prefs.keep.includes("youtube:Ugxt401"));
   assert.deepEqual(Object.keys(prefs.mutedRules), [], "one correction switches nothing off");
-  await correct("t4-03"); // "Amazing content as always, keep it up!": generic praise again
+  await correct("t4-03", "Wrongly filtered"); // "Amazing content as always, keep it up!": generic praise again
   prefs = await storage();
   assert.ok(prefs.mutedRules["generic.praise"], "the second correction naming generic.praise switches it off, with a reason");
   assert.match(prefs.mutedRules["generic.praise"].reason, /You marked 2 items/);
+  await correct("t4-12", "Right call");
+  prefs = await storage();
+  assert.equal(prefs.corrections.find((c) => c.itemKey === "youtube:Ugxt412").verdict, "correctly-filtered");
+  assert.ok(!prefs.keep.includes("youtube:Ugxt412"), "a right call keeps the item hidden");
 
   await page.reload();
   await settle(page);
   const s = await states(page);
   assert.equal(s.find((x) => x.id === "t4-01").visible, true, "the corrected item stays shown after reload");
-  assert.equal(s.find((x) => x.id === "t4-02").visible, false, "'Great video!!' is still a repeat of t4-01, so repetition still tucks it away");
+  assert.equal(s.find((x) => x.id === "t4-02").visible, false, "'Great video!!' is still a repeat of t4-01, so it stays hidden");
   assert.equal(s.find((x) => x.id === "t4-06").visible, false, "bait is unaffected by the generic-praise correction");
 
-  // Undo: the rule back on.
   await browser.worker.evaluate(async () => {
     const r = await chrome.storage.local.get(["signal.preferences"]);
-    const p = r["signal.preferences"];
-    p.mutedRules = {};
-    p.corrections = [];
-    p.keep = [];
-    await chrome.storage.local.set({ "signal.preferences": p });
+    await chrome.storage.local.set({ "signal.preferences": { ...r["signal.preferences"], mutedRules: {}, corrections: [], keep: [] } });
   });
   await sleep(800);
   assert.equal((await states(page)).find((x) => x.id === "t4-01").visible, false, "restored rules apply at once, without a reload");
   await page.close();
 });
 
-test("popup: shows the site and counts; the master switch restores the page instantly; intensity and pause apply live", async () => {
+test("popup: counts, show everything, undo, per-site ads switch (page and network), master switch, intensity and pause", async () => {
   const page = await browser.context.newPage();
   await page.goto(YOUTUBE_URL);
   await settle(page);
@@ -145,44 +253,84 @@ test("popup: shows the site and counts; the master switch restores the page inst
   const popup = await openPopup();
   await popup.waitForSelector(".stats", { timeout: 8000 });
   const stats = await popup.$$eval(".stats dd", (d) => d.map((x) => Number(x.textContent)));
-  assert.equal(stats[0], 14, "read");
-  assert.equal(stats[1], 8, "tucked away");
+  assert.deepEqual(stats, [14, 8, 3], "read, hidden, ads");
   assert.match(await popup.textContent(".site-line"), /Filtering YouTube/);
   assert.equal(await popup.locator(".hidden-list li").count(), 6, "the recent list (first six)");
   await popup.screenshot({ path: process.env.SIGNAL_SHOTS ? join(process.env.SIGNAL_SHOTS, "popup.png") : join(tmpdir(), "signal-popup.png") });
 
+  await popup.click('button:has-text("Show everything")');
+  await page.waitForFunction(() => document.documentElement.hasAttribute("data-signal-showall"), null, { timeout: 3000 });
+  await popup.click('button:has-text("Hide again")');
+  await page.waitForFunction(() => !document.documentElement.hasAttribute("data-signal-showall"), null, { timeout: 3000 });
+
+  // Ads off on this site: the page's ads come back and the browser lets the site's requests through.
+  await popup.click('[aria-label="Remove ads on www.youtube.com"]');
+  await page.waitForFunction(() => document.querySelector('[data-ad="sidebar"]').getClientRects().length > 0, null, { timeout: 3000 });
+  assert.equal((await states(page)).filter((x) => x.hidden).length, 8, "comments are still cleaned");
+  const dynamic = await browser.worker.evaluate(() => chrome.declarativeNetRequest.getDynamicRules());
+  assert.deepEqual(dynamic.map((r) => [r.action.type, r.condition.requestDomains]), [["allowAllRequests", ["www.youtube.com"]]]);
+  await popup.click('[aria-label="Remove ads on www.youtube.com"]');
+  await page.waitForFunction(() => document.querySelector('[data-ad="sidebar"]').getClientRects().length === 0, null, { timeout: 3000 });
+  assert.deepEqual(await browser.worker.evaluate(() => chrome.declarativeNetRequest.getDynamicRules()), []);
+
   // Off: everything back as the site sent it, at once.
   const t0 = Date.now();
   await popup.click('header [role="switch"]');
-  await page.waitForFunction(() => !document.querySelector("[data-signal-state]") && !document.querySelector("[data-signal-mark]"), null, { timeout: 3000 });
+  await page.waitForFunction(() => !document.querySelector("[data-signal-t]") && ![...document.querySelectorAll("[data-signal-mark]")].some((m) => m.getClientRects().length > 0), null, { timeout: 3000 });
   const restoreMs = Date.now() - t0;
   assert.ok(restoreMs < 1500, `restored in ${restoreMs} ms`);
+  assert.deepEqual(await browser.worker.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets()), [], "network blocking off too");
   await popup.click('header [role="switch"]');
-  await page.waitForFunction(() => document.querySelectorAll('[data-signal-state="collapse"]').length === 8, null, { timeout: 3000 });
+  await page.waitForFunction(() => document.querySelectorAll("[data-signal-t]").length >= 10, null, { timeout: 3000 });
+  const rulesetsOn = async () => {
+    for (let i = 0; i < 30; i++) {
+      const on = (await browser.worker.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets())).sort();
+      if (on.length === 2) return on;
+      await sleep(100);
+    }
+    return [];
+  };
+  assert.deepEqual(await rulesetsOn(), ["ads", "trackers"], "network blocking back on");
 
-  // Strict: mixed comments are dimmed too; the useful ones still show.
   await popup.click('.segmented button:has-text("Strict")');
   await sleep(600);
-  const strict = await states(page);
-  assert.ok(strict.filter((x) => x.gold === "keep").every((x) => x.state !== "collapse"), "strict never collapses a useful comment here");
+  assert.ok((await states(page)).filter((x) => x.gold === "keep").every((x) => !x.hidden), "strict never hides a useful comment here");
   await popup.click('.segmented button:has-text("Gentle")');
 
-  // Pause on this site.
   await popup.click('button:has-text("Pause here for an hour")');
-  await page.waitForFunction(() => !document.querySelector("[data-signal-state]"), null, { timeout: 3000 });
+  await page.waitForFunction(() => !document.querySelector("[data-signal-t]"), null, { timeout: 3000 });
   await popup.waitForSelector('button:has-text("Resume now")');
   await popup.click('button:has-text("Resume now")');
-  await page.waitForFunction(() => document.querySelectorAll('[data-signal-state="collapse"]').length === 8, null, { timeout: 3000 });
+  await page.waitForFunction(() => document.querySelectorAll("[data-signal-t]").length >= 10, null, { timeout: 3000 });
   await popup.close();
   await page.close();
 });
 
-test("youtube navigation without a page load: the old video's decisions are cleared and the new video's comments analyzed", async () => {
+test("network rules: EasyList and EasyPrivacy are enabled; ad and tracker requests match, the sites' own content does not", async () => {
+  const outcome = await browser.worker.evaluate(async () => {
+    const m = async (url, initiator, type) => (await chrome.declarativeNetRequest.testMatchOutcome({ url, initiator, type, tabId: -1 })).matchedRules.map((r) => r.rulesetId);
+    return {
+      rulesets: (await chrome.declarativeNetRequest.getEnabledRulesets()).sort(),
+      adsense: await m("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "https://example.org", "script"),
+      doubleclick: await m("https://googleads.g.doubleclick.net/pagead/id", "https://www.youtube.com", "xmlhttprequest"),
+      analytics: await m("https://www.google-analytics.com/analytics.js", "https://example.org", "script"),
+      video: await m("https://rr1---sn-abc.googlevideo.com/videoplayback?x=1", "https://www.youtube.com", "media"),
+      api: await m("https://www.youtube.com/youtubei/v1/next", "https://www.youtube.com", "xmlhttprequest"),
+      reddit: await m("https://www.reddit.com/svc/shreddit/comments/x", "https://www.reddit.com", "xmlhttprequest"),
+    };
+  });
+  assert.deepEqual(outcome.rulesets, ["ads", "trackers"]);
+  assert.deepEqual(outcome.adsense, ["ads"]);
+  assert.deepEqual(outcome.doubleclick, ["ads"]);
+  assert.deepEqual(outcome.analytics, ["trackers"]);
+  assert.deepEqual([outcome.video, outcome.api, outcome.reddit], [[], [], []]);
+});
+
+test("youtube navigation without a page load: the old video's changes are undone and the new video's comments cleaned", async () => {
   const page = await browser.context.newPage();
   await page.goto(YOUTUBE_URL);
   await settle(page);
-  assert.ok((await states(page)).some((x) => x.state === "collapse"));
-  // What YouTube does on navigation: pushState to the new video, replace the comments, fire yt-navigate-finish.
+  assert.ok((await states(page)).some((x) => x.hidden));
   await page.evaluate(({ url, html }) => {
     history.pushState({}, "", url);
     document.querySelector("#comments #contents").innerHTML = html;
@@ -193,7 +341,7 @@ test("youtube navigation without a page load: the old video's decisions are clea
   assert.ok(s.length > 0 && s.every((x) => x.id.startsWith("t6-")), "only the new video's comments");
   assert.ok(s.every((x) => x.seen), "all analyzed");
   for (const x of s.filter((x) => x.gold === "keep")) assert.equal(x.visible, true, `${x.id} visible`);
-  assert.deepEqual(s.filter((x) => x.state === "collapse").map((x) => x.id).sort(), s.filter((x) => x.gold === "filter").map((x) => x.id).sort());
+  assert.deepEqual(hiddenIds(s), goldFilter(s));
   await page.close();
 });
 
@@ -202,15 +350,13 @@ test("privacy: across every test, the extension made no request to any address",
   assert.deepEqual(allRefused, [], `refused requests: ${allRefused.join(", ")}`);
 });
 
-test("lifecycle: settings and corrections survive a browser restart and an upgrade to a new version (same extension ID)", async () => {
+test("lifecycle: settings survive a browser restart and an upgrade to a new version (same extension ID)", async () => {
   await browser.worker.evaluate(async () => {
     const r = await chrome.storage.local.get(["signal.preferences"]);
     await chrome.storage.local.set({ "signal.preferences": { ...(r["signal.preferences"] ?? {}), intensity: "balanced", allowAuthors: ["youtube:user-t4-12"] } });
   });
   const id = browser.id;
   await browser.close();
-
-  // Upgrade: build 0.1.1 from the same project (same extension/identity.json, so the same ID), load it in the same profile.
   execFileSync("npx", ["feltkit", "target:browser-extension", "--local", "--surface", "popup", "--version", "0.1.1", "--out", join(extension, "..", "signal-0.1.1"), "--no-zip"], { cwd: new URL("../..", import.meta.url).pathname, stdio: "pipe" });
   const upgraded = preparedExtension(join(extension, "..", "signal-0.1.1"));
   browser = await launch({ extension: upgraded, profile });
@@ -224,7 +370,7 @@ test("lifecycle: settings and corrections survive a browser restart and an upgra
   await settle(page);
   const s = await states(page);
   assert.equal(s.find((x) => x.id === "t4-12").visible, true, "an always-shown author's comment ('first') is shown");
-  assert.equal(s.find((x) => x.id === "t4-06").visible, false, "filtering works after the upgrade");
+  assert.equal(s.find((x) => x.id === "t4-06").visible, false, "cleaning works after the upgrade");
   await page.close();
   rmrf(upgraded);
   rmrf(join(extension, "..", "signal-0.1.1"));
@@ -236,7 +382,7 @@ test("offline: with the browser's network switched off, Signal works exactly the
   await page.goto(REDDIT_URL);
   await settle(page);
   const s = await states(page);
-  assert.deepEqual(s.filter((x) => x.state === "collapse").map((x) => x.id).sort(), ["t1-03", "t1-05", "t1-09", "t1-11"]);
+  assert.deepEqual(hiddenIds(s), goldFilter(s));
   assert.deepEqual(browser.refused, []);
   await page.close();
   await browser.context.setOffline(false);

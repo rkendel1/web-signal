@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PageStatus } from "../shared/runtime/page-runtime.ts";
-import { exportPreferences, importPreferences, siteState, undoCorrection } from "../shared/settings/preferences.ts";
-import { INTENSITIES, SIGNAL_SWITCHES, type Intensity, type Preferences, type SignalSwitch } from "../shared/settings/schema.ts";
+import { syncNetworkRules } from "../shared/network/rules.ts";
+import { exportPreferences, importPreferences, ruleFeedback, siteState, undoCorrection } from "../shared/settings/preferences.ts";
+import { CATEGORIES, INTENSITIES, type Category, type CorrectionVerdict, type Intensity, type Preferences } from "../shared/settings/schema.ts";
 import { loadPreferences, onPreferencesChanged, resetPreferences, savePreferences } from "../shared/settings/store.ts";
-import { activeTab, allowSupportedSites, allowedOrigins, hasAccess, pageStatus, reloadTab, removeSiteAccess, revealInPage, type ActiveTab } from "./browser";
+import { activeTab, allowSupportedSites, allowedOrigins, hasAccess, pageStatus, reloadTab, removeSiteAccess, revealInPage, showAllInPage, undoInPage, type ActiveTab } from "./browser";
 
 const INTENSITY_TEXT: Record<Intensity, { label: string; hint: string }> = {
   gentle: { label: "Gentle", hint: "Only clear noise is tucked away." },
@@ -11,12 +12,18 @@ const INTENSITY_TEXT: Record<Intensity, { label: string; hint: string }> = {
   strict: { label: "Strict", hint: "Tucks away anything with noise and little substance." },
 };
 
-const SIGNAL_TEXT: Record<SignalSwitch, { label: string; hint: string }> = {
-  manipulation: { label: "Engagement bait and spam", hint: "“Like if…”, “who's watching in…”, link-in-bio, scams." },
-  synthetic: { label: "Formulaic writing", hint: "Stock phrasing common in generic AI text. A signal, not proof." },
-  repetition: { label: "Repetition", hint: "Near-copies of an earlier comment in the same thread." },
-  generic: { label: "Generic reactions", hint: "“Great video!” and similar, with nothing else." },
+const CATEGORY_TEXT: Record<Category, { label: string; hint: string }> = {
+  ads: { label: "Ads and trackers", hint: "Sponsored posts and ad slots in the page, and known ad and tracking servers (EasyList, EasyPrivacy)." },
+  bait: { label: "Engagement bait", hint: "“Like if…”, “who else…”, chain-letter asks." },
+  promotional: { label: "Promotion and scams", hint: "Self-promotion, “DM me”, discount codes, money claims." },
+  repetitive: { label: "Repetitive rituals", hint: "“Recommended to me in 2026”, “19 years later”, copy-paste templates." },
+  duplicates: { label: "Duplicates", hint: "Near-copies of an earlier comment in the same thread." },
+  generic: { label: "Generic reactions", hint: "“Great video!”, “Nice”, “Same”, with nothing else." },
+  ai: { label: "Formulaic AI-style filler", hint: "Stock phrasing with nothing specific. A useful answer is kept, whoever wrote it." },
+  lowSubstance: { label: "Very short comments", hint: "Off by default: a lot of humour and quick answers are short." },
 };
+
+const VERDICT_TEXT: Record<CorrectionVerdict, string> = { useful: "Useful", "wrongly-filtered": "Wrongly filtered", "correctly-filtered": "Right call", restored: "Opened" };
 
 function Glyph() {
   return (
@@ -43,8 +50,11 @@ export function App() {
   const [status, setStatus] = useState<PageStatus | null>(null);
   const [view, setView] = useState<"home" | "settings">("home");
 
+  // The toolbar popup closes when the person switches tabs, so its tab is the one it opened on: resolved once, then kept.
+  const opened = useRef<Promise<ActiveTab | null> | null>(null);
   const refresh = useCallback(async () => {
-    const t = await activeTab();
+    opened.current ??= activeTab();
+    const t = await opened.current;
     setTab(t);
     if (t?.platform) {
       setAccess(await hasAccess(t.url));
@@ -62,8 +72,12 @@ export function App() {
 
   const save = (next: Preferences) => {
     setPrefs(next);
-    void savePreferences(next);
+    void savePreferences(next).then(() => syncNetworkRules(next));
   };
+  // The browser's network rules follow the settings; check once when the popup opens, in case they drifted.
+  useEffect(() => {
+    if (prefs) void syncNetworkRules(prefs);
+  }, [prefs === null]);
 
   if (!prefs) return <main className="popup" aria-busy="true" />;
   return (
@@ -133,14 +147,22 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
                 <dd>{status.analyzed}</dd>
               </div>
               <div>
-                <dt>Tucked away</dt>
-                <dd>{status.collapsed}</dd>
+                <dt>Hidden</dt>
+                <dd>{status.removed + status.collapsed}</dd>
               </div>
               <div>
-                <dt>Softened</dt>
-                <dd>{status.dimmed}</dd>
+                <dt>Ads</dt>
+                <dd>{status.adsRemoved}</dd>
               </div>
             </dl>
+            <div className="actions">
+              <button type="button" aria-pressed={status.showingAll} onClick={() => tab && void showAllInPage(tab, !status.showingAll).then(() => p.refresh())}>
+                {status.showingAll ? "Hide again" : "Show everything"}
+              </button>
+              <button type="button" className="quiet" disabled={status.showingAll || status.removed + status.collapsed + status.adsRemoved === 0} onClick={() => tab && void undoInPage(tab).then(() => p.refresh())}>
+                Undo last
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -169,6 +191,12 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
           ))}
         </div>
         <p className="fine">{INTENSITY_TEXT[intensity].hint}</p>
+        {tab?.platform && access && prefs.enabled && site.active && prefs.categories.ads && (
+          <div className="setting">
+            <div>Remove ads on {host}</div>
+            <Switch checked={prefs.sites[host]?.ads !== false} label={`Remove ads on ${host}`} onChange={(v) => setSite({ ads: v ? undefined : false })} />
+          </div>
+        )}
         {tab?.platform && access && prefs.enabled && site.active && (
           <div className="actions">
             <button type="button" onClick={() => setSite({ pausedUntil: Date.now() + 60 * 60 * 1000 })}>
@@ -181,17 +209,21 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
         )}
       </section>
 
-      {status && status.hidden.length > 0 && site.active && prefs.enabled && (
+      {status && status.changes.length > 0 && site.active && prefs.enabled && (
         <section className="card">
-          <h2>Tucked away on this page</h2>
+          <h2>Hidden on this page</h2>
           <ul className="hidden-list">
-            {status.hidden.slice(0, 6).map((h) => (
+            {status.changes.slice(0, 6).map((h) => (
               <li key={h.key}>
                 <span className="excerpt">{h.excerpt}</span>
                 <span className="reason">{h.reason}</span>
-                <button type="button" className="link" onClick={() => tab && void revealInPage(tab, h.key)}>
-                  Show
-                </button>
+                {h.revealed ? (
+                  <span className="fine">Shown</span>
+                ) : (
+                  <button type="button" className="link" onClick={() => tab && void revealInPage(tab, h.key).then(() => p.refresh())}>
+                    Show
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -235,28 +267,28 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
   return (
     <div className="settings">
       <section className="card">
-        <h2>What counts against a comment</h2>
-        {SIGNAL_SWITCHES.map((s) => (
-          <div className="setting" key={s}>
+        <h2>What Signal cleans</h2>
+        {CATEGORIES.map((c) => (
+          <div className="setting" key={c}>
             <div>
-              <div>{SIGNAL_TEXT[s].label}</div>
-              <div className="fine">{SIGNAL_TEXT[s].hint}</div>
+              <div>{CATEGORY_TEXT[c].label}</div>
+              <div className="fine">{CATEGORY_TEXT[c].hint}</div>
             </div>
-            <Switch checked={prefs.signals[s]} label={SIGNAL_TEXT[s].label} onChange={(v) => save({ ...prefs, signals: { ...prefs.signals, [s]: v } })} />
+            <Switch checked={prefs.categories[c]} label={CATEGORY_TEXT[c].label} onChange={(v) => save({ ...prefs, categories: { ...prefs.categories, [c]: v } })} />
           </div>
         ))}
       </section>
 
       <section className="card">
-        <h2>Your corrections</h2>
+        <h2>Your feedback</h2>
         {prefs.corrections.length === 0 ? (
-          <p className="fine">When you mark something as useful or wrongly filtered, it appears here. Signal always shows those items.</p>
+          <p className="fine">What you mark as useful, wrongly filtered or a right call appears here, with what you open. Signal always shows items you mark useful or wrongly filtered.</p>
         ) : (
           <ul className="plain">
             {[...prefs.corrections].reverse().slice(0, 30).map((c) => (
               <li key={`${c.itemKey}:${c.verdict}`}>
                 <span className="excerpt">{c.excerpt}</span>
-                <span className="reason">{c.verdict === "useful" ? "Useful" : "Wrongly filtered"} · {c.site}</span>
+                <span className="reason">{VERDICT_TEXT[c.verdict]} · {c.site}</span>
                 <button type="button" className="link" onClick={() => save(undoCorrection(prefs, c.itemKey))}>
                   Undo
                 </button>
@@ -271,7 +303,9 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
               {Object.entries(prefs.mutedRules).map(([rule, m]) => (
                 <li key={rule}>
                   <span className="excerpt">{rule}</span>
-                  <span className="reason">{m.reason}</span>
+                  <span className="reason">
+                    {m.reason} ({ruleFeedback(prefs.corrections, rule).confirmed} right calls)
+                  </span>
                   <button
                     type="button"
                     className="link"
@@ -326,6 +360,7 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
           Signal reads the text of posts and comments on the sites you allow, inside the page, with code that ships in the extension. It sends nothing anywhere: no account, no analytics, no
           AI service. These settings and corrections are stored in this browser's extension storage and nowhere else.
         </p>
+        <p className="fine">Ad and tracker lists: EasyList and EasyPrivacy, by The EasyList authors (easylist.to), used under CC BY-SA 3.0 / GPL-3.0. Built into the extension; updated with each Signal release.</p>
         <div className="actions">
           <button type="button" onClick={download}>
             Export

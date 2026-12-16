@@ -18,8 +18,8 @@ export interface PhraseRule {
 
 const r = (id: string, dimension: Dimension, weight: number, label: string, pattern: RegExp, covers = false): PhraseRule => ({ id, dimension, weight, label, pattern, covers });
 
-const PRAISE_ADJ = "great|nice|awesome|amazing|cool|good|excellent|wonderful|fantastic|beautiful|brilliant|lovely|incredible|epic|solid|helpful|informative|interesting|insightful|valuable|useful";
-const PRAISE_NOUN = "video|vid|content|post|song|track|question|stuff|job|work|explanation|tutorial|advice|insights?|share|one|read|tips?|info|information|points?|breakdown|build|recipe";
+const PRAISE_ADJ = "great|nice|awesome|amazing|amasing|awsome|fantastic|cool|good|excellent|wonderful|fantastic|beautiful|brilliant|lovely|incredible|epic|solid|helpful|informative|interesting|insightful|valuable|useful";
+const PRAISE_NOUN = "video|vid|content|post|song|track|question|stuff|job|work|explanations?|learning|visuals?|animations?|production|editing|presentation|tutorial|advice|insights?|share|one|read|tips?|info|information|points?|breakdown|build|recipe";
 
 /** Generic responses: words that could be posted under anything. */
 export const GENERIC: PhraseRule[] = [
@@ -32,6 +32,8 @@ export const GENERIC: PhraseRule[] = [
   r("generic.agreement", "originality", 0.6, "Empty agreement", /^\s*(?:this|same|so\s+true|true|exactly|following|\+1|agreed|bump|facts|real|underrated)\s*[.!]*\s*$/gi, true),
   r("generic.agreement", "originality", 0.6, "Empty agreement", /\b(?:me\s+too|same\s+(?:here|problem|issue|question|thing|for\s+me)(?:\s+here)?|following(?:\s+(?:for|this|along))?(?:\s+(?:answers|updates|replies))?|(?:i'?ve\s+)?(?:been\s+)?(?:wondering|asking\s+myself|thinking)\s+(?:about\s+)?(?:this|that|the\s+same(?:\s+thing)?)(?:\s+too)?|i\s+(?:had|have)\s+the\s+same\s+question|good\s+question)\b/gi, true),
   r("generic.agreement", "originality", 0.6, "Empty agreement", /\b(?:couldn'?t\s+agree\s+more|i\s+(?:totally|completely|100%)\s+agree|(?:so|very)\s+true|this\s+is\s+so\s+true)\b/gi, true),
+  r("generic.praise", "originality", 0.5, "Generic praise", /\b(?:(?:this\s+)?deserves\s+(?:more\s+)?recognition|(?:is\s+)?worth\s+sharing|i\s+(?:will\s+)?definitely\s+recommend\s+this|(?:i\s+)?really\s+appreciate\s+the\s+effort|clear\s+and\s+easy\s+to\s+follow|(?:is\s+)?well\s+made|still\s+going\s+strong|never\s+gets\s+old|still\s+(?:a\s+)?(?:banger|slaps|hits)|timeless|legendary|what\s+a\s+legend|goated)\b/gi, true),
+  r("generic.reaction", "originality", 0.6, "One-word reaction", /^\s*(?:yes+|yep|yup|yeah|yea|no+|nope|nice+|lol+|lmao+|xd+|haha+|hah|hi+|hello+|hey+|yo+|ok(?:ay)?|wow+|true|real|fr|w|l|this|bump|same|first|ty|thx|gg|oof|bruh|omg|nice\s+one|good\s+one|good\s+idea|cool)\s*[.!?]*\s*$/gi, true),
   // A few common non-English generic reactions.
   r("generic.praise", "originality", 0.5, "Generic praise", /\b(?:qu[eé]\s+rico|muy\s+bueno|qu[eé]\s+bueno|buen\s+video|trop\s+bien|super\s+vid[eé]o|sehr\s+gut|tolles\s+video|muito\s+bom|ottimo\s+video|bravo)\b/gi, true),
   r("generic.fragment", "originality", 0.15, "Empty filler", /\b(?:very|so|really|truly|just|bro|man|dude|guys|omg|wow)\b/gi, true),
@@ -40,7 +42,6 @@ export const GENERIC: PhraseRule[] = [
 /** Engagement manipulation: bait, manufactured urgency, asks for likes, outrage. */
 export const MANIPULATION: PhraseRule[] = [
   r("bait.whos-watching", "manipulation", 0.8, "Asks who is watching", /\b(?:who(?:'s|\s+is|\s+else\s+is)?\s+(?:still\s+)?(?:watching|here|listening|reading)|anyone\s+(?:else\s+)?(?:here|watching|listening)\s+in\s+20\d\d|qui[eé]n\s+(?:lo\s+)?(?:ve|escucha|sigue))\b/gi, true),
-  r("bait.year", "manipulation", 0.35, "Year check-in", /\b(?:in|en|at)\s+(?:(?:january|february|march|april|may|june|july|august|september|october|november|december|diciembre)\s+)?20\d\d\s*\??/gi, true),
   r("bait.only-legends", "manipulation", 0.7, "Flattery bait", /\bonly\s+(?:legends|real\s+ones|true\s+fans|ogs?)\b/gi, true),
   r("bait.like-if", "manipulation", 0.8, "Asks for likes", /\blike\s+(?:this(?:\s+comment)?\s+)?(?:if|so)\b|\blike\s+if\s+you\b|\bif\s+you\s+(?:agree|want)[^.!?]{0,40}\blike\b|\bso\s+(?:others|more\s+people)\s+(?:can\s+)?see\b/gi, true),
   r("bait.comment-below", "manipulation", 0.5, "Asks for comments", /\b(?:comment\s+below|drop\s+an?\s+\S+|let\s+me\s+know\s+in\s+the\s+comments|agree\s*\?|fight\s+me|thoughts\s*\?\s*$)/gi, true),
@@ -51,13 +52,30 @@ export const MANIPULATION: PhraseRule[] = [
   r("bait.whoever-reads", "manipulation", 0.6, "Chain-letter bait", /\b(?:whoever\s+(?:is\s+)?read(?:s|ing)\s+this|if\s+you(?:'re|\s+are)\s+reading\s+this)\b/gi, true),
   // Promotion and scams.
   r("spam.self-promo", "manipulation", 0.9, "Self-promotion", /\b(?:link\s+in\s+(?:my\s+)?(?:bio|profile|channel)|check\s+(?:out\s+)?my\s+(?:channel|profile|bio|cover|page)|on\s+my\s+channel|subscrib(?:e|ed)\s+to\s+(?:me|my)|would\s+mean\s+the\s+world\s+if\s+you\s+subscribed)\b/gi, true),
-  r("spam.contact", "manipulation", 0.9, "Moves you off-platform", /\b(?:dm\s+me|message\s+me|text\s+me|whats\s?app|telegram|signal\s+me|book\s+a\s+(?:free\s+)?call)\b|\+\d[\d\s-]{7,}\d/gi, true),
+  r("spam.contact", "manipulation", 0.9, "Moves you off-platform", /\b(?:dm\s+me|message\s+me|text\s+me|whats\s?app|telegram|signal\s+me|book\s+a\s+(?:free\s+)?call|(?:on|via|join\s+(?:my|our))\s+discord|send\s+me\s+your\s+(?:user(?:name)?|id|number|email|details))\b|\+\d[\d\s-]{7,}\d/gi, true),
   r("spam.money", "manipulation", 0.8, "Easy-money claim", /\b(?:earn(?:ing|ed)?|ma(?:de|king))\s+\$[\d,.]+k?\s*(?:a|per|every|last|this)\s+(?:day|week|month)|\b10x\s+your\b|\$[\d,.]+\s+a\s+day\s+from\s+home/gi, true),
+  r("spam.community", "manipulation", 0.7, "Recruits to a group", /\bwelcome\s+to\s+(?:the\s+)?[\w\s]{2,40}?\s+(?:community|family|group|club)\b|\bjoin\s+(?:my|our)\s+(?:community|group|server)\b/gi, true),
   r("spam.crypto", "manipulation", 0.5, "Investment pitch", /\b(?:crypto|forex|trading\s+signals?|investment\s+manager|bitcoin)\b/gi),
   r("spam.discount", "manipulation", 0.7, "Discount code", /\b\d{1,2}%\s+off\b|\bcode\s+[A-Z0-9]{4,}\b|\bfree\s+trial\b/g, true),
   r("spam.obfuscated-link", "manipulation", 0.7, "Disguised link", /\b[\w-]+\s+dot\s+(?:com|io|net|org|co)\b/gi, true),
   r("spam.testimonial", "manipulation", 0.7, "Scam testimonial", /\b(?:thanks\s+to\s+(?:mrs?|ms|dr)\.?\s+\p{Lu}\w+|god\s+bless\s+(?:her|him))\b/giu, true),
   r("spam.we-help", "manipulation", 0.6, "Sales pitch", /\b(?:we\s+help\s+\w+|our\s+proven\s+\w+|i\s+teach\s+\w+\s+online|i\s+made\s+a\s+course)\b/gi, true),
+];
+
+const MONTH = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|o[ck]t(?:ober)?|nov(?:ember)?|dec(?:ember)?|diciembre|enero";
+const SPAN = "(?:\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|twenty)\\s*(?:years?|yrs?|months?|weeks?|days?|hours?|hrs?|minutes?|mins?)";
+
+/**
+ * Comment-section rituals: the same thought posted again and again under a video ("recommended to me in 2026",
+ * "19 years later", "who's here on Monday?"). Each instance is harmless; a thread of them is noise. They count as
+ * repetition, not as bait: nobody is being manipulated.
+ */
+export const RITUAL: PhraseRule[] = [
+  r("ritual.year", "repetition", 0.45, "Year check-in", new RegExp(`\\b(?:in|en|at|from|on)\\s+(?:(?:${MONTH})\\s+)?20\\d\\d\\s*\\??`, "gi"), true),
+  r("ritual.date", "repetition", 0.5, "Date check-in", new RegExp(`\\b(?:(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH})|(?:${MONTH})\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b(?:,?\\s*20\\d\\d)?(?:,*\\s*\\d{1,2}\\s*(?:am|pm))?|\\bon\\s+(?:this\\s+|a\\s+)?(?:random\\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b`, "gi"), true),
+  r("ritual.recommended", "repetition", 0.55, "\"Got this recommended\"", /\b(?:(?:just|randomly|actually|really)\s+)*(?:got\s+|get\s+|being\s+|was\s+)?(?:this\s+)?(?:(?:video|vid|song)\s+)?(?:randomly\s+)?(?:recomm?end(?:ed|s)?\b|recomended\b|suggest(?:ed|s)?\b(?:\s+by\s+\w+)?|pops?\s+up\b|popped\s+up\b)(?:\s+(?:to|for)\s+(?:me|you|us))?(?:\s+(?:list|page|feed))?|\bin\s+my\s+(?:recommended|recommendations|feed)(?:\s+(?:list|page))?|\byoutube\s+(?:really\s+|just\s+)?recomm?ended\b|\bthe\s+algorithm\b/gi, true),
+  r("ritual.time-since", "repetition", 0.5, "\"N years later\"", new RegExp(`\\b${SPAN}\\s+(?:later|ago|passed|late)\\b|\\bafter\\s+${SPAN}\\b|\\b(?:video|vid|song|this|it)\\s+(?:is|turns?|became|becomes)\\s+(?:now\\s+)?${SPAN}\\s+old\\b|^\\s*${SPAN}\\s*[.!]*\\s*$`, "gi"), true),
+  r("ritual.who-here", "repetition", 0.6, "\"Who's here…\"", new RegExp(`\\b(?:who(?:'s|\\s+is|\\s+else\\s+is)?\\s+(?:here|watching)\\s+(?:because|after|from|on|in|before)|anyone\\s+(?:else\\s+)?(?:from|in|here|who|on)\\b|we\\s+all\\s+are\\s+present|(?:i'?m\\s+)?here\\s+in\\s+(?:${MONTH})\\b|(?:i\\s+)?replied\\s+(?:to\\s+(?:you|u)\\s+)?(?:after\\s+)?\\d+|\\bhere\\s+(?:after|because\\s+of)\\b)`, "gi"), true),
 ];
 
 /** Patterns common in generic, synthetic writing. Signals, not proof of authorship. */

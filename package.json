@@ -6,6 +6,7 @@
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
+    "build:rules": "node scripts/build-network-rules.mjs",
     "build:extension": "feltkit target:browser-extension --local --surface popup",
     "check:extension": "feltkit target:browser-extension --check",
     "eval": "node eval/run.ts --set test && node eval/run.ts --set test2",

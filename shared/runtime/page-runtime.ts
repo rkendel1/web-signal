@@ -1,23 +1,29 @@
 /**
- * Signal inside a page: finds content with the platform's adapter, assesses it with the engine, decides with the
- * policy, and collapses or dims only what the decision says, beside a marker that explains it.
+ * Signal inside a page: finds content and ads with the platform's adapter, assesses content with the engine, decides
+ * with the policy, and hands every change to the page to the transformation engine (shared/transform), which applies
+ * it reversibly.
  *
- * Performance rules: nothing blocks rendering (work runs in idle time, in small slices); content near the viewport
- * goes first; each unit is assessed once (cached by id and text); DOM changes are batched; an engine that fails or is
- * slow leaves the content exactly as it was.
+ * Order of work on a page: the page renders untouched; ads the adapter recognises are removed first (no analysis
+ * needed); then content near the viewport is analysed and cleaned, then the rest; then every later change the site
+ * makes (infinite scroll, replies loading, single-page navigation) is handled the same way, incrementally.
+ *
+ * Performance rules: nothing blocks rendering (work runs in idle time, in small slices); a scan after DOM changes
+ * looks only at units not yet taken in, never re-reads the page; each unit is assessed once (cached by id and text);
+ * an engine that fails or is slow leaves the content exactly as it was.
  */
 import { heuristicEngine } from "../analysis/heuristic.ts";
 import { hash } from "../analysis/text.ts";
 import { decide, type Decision } from "../analysis/policy.ts";
 import type { AnalysisEngine, AnalysisSession, Assessment } from "../analysis/types.ts";
 import { adapterFor } from "../adapters/index.ts";
-import { SEEN, type FoundUnit, type PlatformAdapter } from "../adapters/types.ts";
+import { AD_SEEN, SEEN, type FoundUnit, type PlatformAdapter } from "../adapters/types.ts";
 import { applyCorrection, siteState } from "../settings/preferences.ts";
-import type { Preferences } from "../settings/schema.ts";
+import type { CorrectionVerdict, Preferences } from "../settings/schema.ts";
 import { loadPreferences, onPreferencesChanged, updatePreferences } from "../settings/store.ts";
+import { Transformer, type RestoreListItem } from "../transform/transformer.ts";
 import { createMark } from "./mark.ts";
+import { createSummary } from "./summary.ts";
 
-const STATE = "data-signal-state";
 const ASSESS_TIMEOUT_MS = 300;
 const SLICE_MS = 8;
 
@@ -27,8 +33,6 @@ interface Tracked {
   textHash: string;
   assessment?: Assessment;
   decision?: Decision;
-  mark?: HTMLElement;
-  revealed: boolean;
 }
 
 export interface PageStatus {
@@ -38,14 +42,21 @@ export interface PageStatus {
   reason: string;
   intensity: string;
   pausedUntil?: number;
+  /** Ad filtering on this site. */
+  ads: boolean;
   analyzed: number;
+  removed: number;
   collapsed: number;
   dimmed: number;
-  /** The most recent collapsed items on this page, for the popup's list. */
-  hidden: Array<{ key: string; excerpt: string; reason: string }>;
+  adsRemoved: number;
+  showingAll: boolean;
+  /** What Signal changed on this page, most recent first. */
+  changes: RestoreListItem[];
   engine: string;
   /** Mean assessment time on this page, microseconds. */
   meanMicros: number;
+  /** Work done: scans, units taken in, assessments, cache hits. */
+  work: { scans: number; taken: number; assessed: number; cacheHits: number };
 }
 
 export class PageRuntime {
@@ -64,12 +75,24 @@ export class PageRuntime {
   private visibility: IntersectionObserver | null = null;
   private pauseTimer: ReturnType<typeof setTimeout> | null = null;
   private timing = { total: 0, count: 0 };
+  private readonly transformer: Transformer;
+  private adKeys = new Map<string, HTMLElement>();
+  private summary = createSummary({ showAll: (on) => this.showAll(on), undo: () => void this.undo() });
+  private summaryFrame = 0;
+  private pendingFeedback: Array<{ key: string; verdict: CorrectionVerdict; rules: string[]; excerpt: string }> = [];
+  private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Scans run, units taken in, assessments made: for the tests that check nothing is processed twice. */
+  readonly stats = { scans: 0, taken: 0, assessed: 0, cacheHits: 0 };
 
   constructor(
     private readonly adapter: PlatformAdapter,
     private readonly doc: Document = document,
   ) {
     this.engine = heuristicEngine();
+    this.transformer = new Transformer(doc, {
+      restored: (keys, how) => this.recordRestores(keys, how),
+      changed: () => this.scheduleSummary(),
+    });
   }
 
   /** For a page script: the runtime for this page's platform, or null when Signal does not support it. */
@@ -82,11 +105,15 @@ export class PageRuntime {
     this.prefs = await loadPreferences();
     this.setEngine();
     onPreferencesChanged((prefs) => this.onPreferences(prefs));
-    this.installStyle();
+    this.transformer.installStyle();
     this.visibility = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) this.near.add(e.target);
     }, { rootMargin: "1200px 0px" });
-    this.observer = new MutationObserver(() => this.scheduleScan());
+    this.observer = new MutationObserver((records) => {
+      // Signal's own changes (attributes, its notes) do not need a scan.
+      if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every((n) => n.nodeType === 1 && (n as Element).hasAttribute?.("data-signal-mark")))) return;
+      this.scheduleScan();
+    });
     this.observer.observe(this.doc.documentElement, { childList: true, subtree: true });
     // Single-page apps (YouTube) change the thread without a load.
     this.doc.addEventListener("yt-navigate-finish", () => this.scheduleScan(0));
@@ -96,7 +123,7 @@ export class PageRuntime {
 
   status(): PageStatus {
     const site = siteState(this.prefs, location.host);
-    const all = [...this.tracked.values()];
+    const counts = this.transformer.counts();
     return {
       platform: this.adapter.label,
       host: location.host,
@@ -104,27 +131,39 @@ export class PageRuntime {
       reason: site.reason,
       intensity: site.intensity,
       ...(site.pausedUntil ? { pausedUntil: site.pausedUntil } : {}),
-      analyzed: all.filter((t) => t.assessment).length,
-      collapsed: all.filter((t) => t.decision?.action === "collapse").length,
-      dimmed: all.filter((t) => t.decision?.action === "dim").length,
-      hidden: all
-        .filter((t) => t.decision?.action === "collapse")
-        .slice(-25)
-        .reverse()
-        .map((t) => ({ key: t.key, excerpt: t.unit.item.text.slice(0, 90), reason: t.decision!.reasons[0] ?? t.decision!.summary })),
+      ads: site.ads,
+      analyzed: [...this.tracked.values()].filter((t) => t.assessment).length,
+      removed: counts.removed,
+      collapsed: counts.collapsed,
+      dimmed: counts.dimmed,
+      adsRemoved: counts.ads,
+      showingAll: this.transformer.showingEverything,
+      changes: this.transformer.list(40),
       engine: `${this.engine.id}@${this.engine.version}`,
       meanMicros: this.timing.count ? Math.round((this.timing.total / this.timing.count) * 1000) : 0,
+      work: { ...this.stats },
     };
   }
 
-  /** Shows a collapsed item and scrolls to it (from the popup's list). */
+  /** Shows one item Signal hid, and scrolls to it (from the popup's list). */
   reveal(key: string): boolean {
-    const t = this.tracked.get(key);
-    if (!t) return false;
-    t.revealed = true;
-    this.render(t);
-    t.unit.element.scrollIntoView({ block: "center", behavior: "smooth" });
-    return true;
+    const slot = this.transformer.slotOf(key);
+    const shown = this.transformer.reveal(key);
+    slot?.scrollIntoView({ block: "center", behavior: "smooth" });
+    return shown;
+  }
+
+  /** Temporarily shows everything Signal hid on this page (or hides it again). Not stored: a reload cleans again. */
+  showAll(on: boolean): boolean {
+    this.transformer.showAll(on);
+    return on;
+  }
+
+  /** Restores the most recent transformation. */
+  undo(): string | null {
+    const key = this.transformer.undo();
+    if (key) this.transformer.slotOf(key)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    return key;
   }
 
   // ── Scanning ───────────────────────────────────────────────────────────────
@@ -138,38 +177,77 @@ export class PageRuntime {
   }
 
   private scan(): void {
+    this.stats.scans++;
     const url = new URL(location.href);
     const thread = this.adapter.threadId(this.doc, url);
     if (thread !== this.threadId) {
       if (this.threadId) this.resetPage();
       this.threadId = thread;
     }
-    if (!siteState(this.prefs, location.host).active) return;
+    const site = siteState(this.prefs, location.host);
+    if (!site.active) return;
+    // The site re-rendered or recycled elements: put transformations right before looking for new content.
+    for (const key of this.transformer.reconcile()) this.forget(key);
+    this.verifyNear();
+    if (site.ads) this.removeAds(url);
     let units: FoundUnit[];
     try {
       units = this.adapter.scan(this.doc, url);
     } catch {
-      return; // a page Signal does not understand is left alone
+      units = []; // a page Signal does not understand is left alone
     }
     for (const unit of units) {
       if (!unit.item.text.trim()) continue; // not rendered yet: looked at again on the next scan
       const key = `${unit.item.platform}:${unit.item.id}`;
       unit.element.setAttribute(SEEN, key);
+      this.stats.taken++;
       const existing = this.tracked.get(key);
-      if (existing && existing.unit.element !== unit.element) {
+      if (existing) {
         // The site re-rendered this unit: carry the decision over to the new element.
-        existing.mark?.remove();
         existing.unit = unit;
-        existing.mark = undefined;
+        this.visibility?.observe(unit.placement.slot);
         this.render(existing);
         continue;
       }
-      const t: Tracked = { unit, key, textHash: hash(unit.item.text), revealed: false };
+      const t: Tracked = { unit, key, textHash: hash(unit.item.text) };
       this.tracked.set(key, t);
-      this.visibility?.observe(unit.element);
+      this.visibility?.observe(unit.placement.slot);
       this.queue.push(t);
     }
+    this.mountSummary(url);
     this.pump();
+  }
+
+  /** Units near the viewport that the site recycled for other content: taken in again. Cheap, and bounded. */
+  private verifyNear(): void {
+    for (const t of this.tracked.values()) {
+      const { placement, element } = t.unit;
+      if (!placement.stillHolds || !this.near.has(placement.slot) || !element.isConnected) continue;
+      if (!placement.stillHolds()) this.forget(t.key);
+    }
+  }
+
+  private forget(key: string): void {
+    const t = this.tracked.get(key);
+    this.transformer.clear(key);
+    if (!t) return;
+    if (t.unit.element.getAttribute(SEEN) === key) t.unit.element.removeAttribute(SEEN);
+    this.tracked.delete(key);
+    this.scheduleScan(0);
+  }
+
+  private removeAds(url: URL): void {
+    if (!this.adapter.ads) return;
+    let ads;
+    try {
+      ads = this.adapter.ads(this.doc, url);
+    } catch {
+      return;
+    }
+    for (const ad of ads) {
+      this.adKeys.set(ad.key, ad.element);
+      this.transformer.apply(ad.key, { slot: ad.element, own: [ad.element], hasReplies: () => false }, "remove", { kind: "ad", reason: ad.label, excerpt: ad.label });
+    }
   }
 
   /** Works through the queue in idle time, near-viewport units first, a few milliseconds at a time. */
@@ -186,18 +264,21 @@ export class PageRuntime {
   private async slice(): Promise<void> {
     const started = performance.now();
     // Near-viewport first; IntersectionObserver reports shortly after observe(), so a fresh unit may not be marked yet.
-    this.queue.sort((a, b) => Number(this.near.has(b.unit.element)) - Number(this.near.has(a.unit.element)));
+    this.queue.sort((a, b) => Number(this.near.has(b.unit.placement.slot)) - Number(this.near.has(a.unit.placement.slot)));
     while (this.queue.length && performance.now() - started < SLICE_MS) {
       const t = this.queue.shift()!;
-      if (!this.tracked.has(t.key)) continue;
+      if (this.tracked.get(t.key) !== t) continue;
       const cached = this.cache.get(`${t.key}:${t.textHash}`);
-      if (cached) t.assessment = cached;
-      else {
+      if (cached) {
+        t.assessment = cached;
+        this.stats.cacheHits++;
+      } else {
         const t0 = performance.now();
         const result = await this.assess(t);
         if (!result) continue; // unavailable or too slow: the content stays as it was
         this.timing.total += performance.now() - t0;
         this.timing.count++;
+        this.stats.assessed++;
         t.assessment = result;
         this.cache.set(`${t.key}:${t.textHash}`, result);
       }
@@ -210,8 +291,7 @@ export class PageRuntime {
     if (!session) this.sessions.set(t.unit.item.threadId, (session = this.engine.openSession()));
     try {
       const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), ASSESS_TIMEOUT_MS));
-      const result = await Promise.race([session.assess([t.unit.item]).then((r) => r[0] ?? null), timeout]);
-      return result;
+      return await Promise.race([session.assess([t.unit.item]).then((r) => r[0] ?? null), timeout]);
     } catch {
       return null;
     }
@@ -227,40 +307,76 @@ export class PageRuntime {
   }
 
   private render(t: Tracked): void {
-    const { body, element } = t.unit;
     const action = t.decision && siteState(this.prefs, location.host).active ? t.decision.action : "show";
-    const wanted = action === "show" ? null : t.revealed ? "revealed" : action;
-    if (wanted === null || wanted === "revealed") body.removeAttribute(STATE);
-    else body.setAttribute(STATE, wanted);
-    if (action === "show") {
-      t.mark?.remove();
-      t.mark = undefined;
+    const { placement } = t.unit;
+    // Nothing of its own to hide (a post on its own page with no text): leave it.
+    if (action === "show" || (placement.hasReplies() && !placement.own.length)) {
+      this.transformer.clear(t.key);
       return;
     }
-    if (!t.mark || !t.mark.isConnected) {
-      t.mark?.remove();
-      t.mark = createMark(t.decision!, t.assessment!, {
-        reveal: () => ((t.revealed = true), body.removeAttribute(STATE)),
-        hideAgain: () => ((t.revealed = false), body.setAttribute(STATE, action)),
-        useful: () => void this.correct(t, "useful"),
-        wronglyFiltered: () => void this.correct(t, "wrongly-filtered"),
-        ...(t.unit.item.author ? { alwaysShowAuthor: () => void this.allowAuthor(t) } : {}),
-      }, t.unit.item.author);
-      body.parentElement?.insertBefore(t.mark, body);
-    }
-    void element;
+    const decision = t.decision!;
+    const assessment = t.assessment!;
+    this.transformer.apply(t.key, placement, action, {
+      kind: t.unit.item.kind,
+      reason: decision.reasons[0] ?? decision.summary,
+      excerpt: t.unit.item.text.slice(0, 90),
+      mark: () =>
+        createMark(decision, assessment, {
+          reveal: () => this.transformer.reveal(t.key),
+          hideAgain: () => this.transformer.hideAgain(t.key),
+          revealRun: (keys) => this.transformer.revealRun(keys),
+          useful: () => void this.correct(t, "useful"),
+          wronglyFiltered: () => void this.correct(t, "wrongly-filtered"),
+          correctlyFiltered: () => void this.correct(t, "correctly-filtered"),
+          ...(t.unit.item.author ? { alwaysShowAuthor: () => void this.allowAuthor(t) } : {}),
+        }, t.unit.item.author),
+    });
   }
 
-  private async correct(t: Tracked, verdict: "useful" | "wrongly-filtered"): Promise<void> {
-    t.revealed = true;
-    t.unit.body.removeAttribute(STATE);
-    const rules = (t.assessment?.findings ?? []).filter((f) => !f.rule.startsWith("value.")).map((f) => f.rule);
-    await updatePreferences((prefs) => applyCorrection(prefs, { itemKey: t.key, verdict, rules, site: location.host, excerpt: t.unit.item.text.slice(0, 80) }).prefs);
+  private rulesOf(t: Tracked | undefined): string[] {
+    return (t?.assessment?.findings ?? []).filter((f) => !f.rule.startsWith("value.")).map((f) => f.rule);
+  }
+
+  private async correct(t: Tracked, verdict: "useful" | "wrongly-filtered" | "correctly-filtered"): Promise<void> {
+    if (verdict !== "correctly-filtered") this.transformer.reveal(t.key);
+    await updatePreferences((prefs) => applyCorrection(prefs, { itemKey: t.key, verdict, rules: this.rulesOf(t), site: location.host, excerpt: t.unit.item.text.slice(0, 80) }).prefs);
+  }
+
+  /** Restores are recorded locally (Settings shows them); they change nothing by themselves. Batched writes. */
+  private recordRestores(keys: string[], _how: string): void {
+    for (const key of keys) {
+      const t = this.tracked.get(key);
+      if (!t) continue; // ads: nothing to learn from
+      this.pendingFeedback.push({ key, verdict: "restored", rules: this.rulesOf(t), excerpt: t.unit.item.text.slice(0, 80) });
+    }
+    if (this.feedbackTimer || !this.pendingFeedback.length) return;
+    this.feedbackTimer = setTimeout(() => {
+      this.feedbackTimer = null;
+      const batch = this.pendingFeedback.splice(0);
+      void updatePreferences((prefs) => batch.reduce((p, f) => applyCorrection(p, { itemKey: f.key, verdict: f.verdict, rules: f.rules, site: location.host, excerpt: f.excerpt }).prefs, prefs));
+    }, 1000);
   }
 
   private async allowAuthor(t: Tracked): Promise<void> {
     const entry = `${t.unit.item.platform}:${t.unit.item.author}`;
     await updatePreferences((prefs) => (prefs.allowAuthors.includes(entry) ? prefs : { ...prefs, allowAuthors: [...prefs.allowAuthors, entry] }));
+  }
+
+  // ── The summary line ───────────────────────────────────────────────────────
+
+  private mountSummary(url: URL): void {
+    if (this.summary.host.isConnected) return;
+    const anchor = this.adapter.summaryAnchor?.(this.doc, url);
+    anchor?.parentElement?.insertBefore(this.summary.host, anchor);
+    this.scheduleSummary();
+  }
+
+  private scheduleSummary(): void {
+    if (this.summaryFrame) return;
+    this.summaryFrame = requestAnimationFrame(() => {
+      this.summaryFrame = 0;
+      this.summary.update(this.transformer.counts(), this.transformer.showingEverything);
+    });
   }
 
   // ── Preferences and lifecycle ─────────────────────────────────────────────
@@ -272,8 +388,17 @@ export class PageRuntime {
 
   private onPreferences(prefs: Preferences): void {
     const mutedChanged = Object.keys(prefs.mutedRules).sort().join() !== Object.keys(this.prefs.mutedRules).sort().join();
+    const wasAds = siteState(this.prefs, location.host).ads;
     this.prefs = prefs;
     this.armPauseTimer();
+    const site = siteState(prefs, location.host);
+    if (!site.active) {
+      // Off, paused or disabled here: the page goes back exactly as it was, at once.
+      this.transformer.reset();
+      this.clearAds();
+      return;
+    }
+    if (wasAds && !site.ads) this.clearAds();
     if (mutedChanged) {
       // A rule switched off changes the assessments themselves: assess again (cheap).
       this.setEngine();
@@ -285,7 +410,16 @@ export class PageRuntime {
       this.pump();
     }
     for (const t of this.tracked.values()) this.decideAndRender(t);
-    if (siteState(prefs, location.host).active) this.scheduleScan(0);
+    this.scheduleScan(0);
+  }
+
+  private clearAds(): void {
+    for (const [key, el] of this.adKeys) {
+      this.transformer.clear(key);
+      el.removeAttribute(AD_SEEN);
+    }
+    for (const el of this.doc.querySelectorAll(`[${AD_SEEN}]`)) el.removeAttribute(AD_SEEN);
+    this.adKeys.clear();
   }
 
   /** A pause ends by itself: wake up when it does. */
@@ -297,22 +431,15 @@ export class PageRuntime {
 
   /** A new thread in a single-page app: forget the old one and put its content back exactly as it was. */
   private resetPage(): void {
+    this.transformer.reset();
     for (const t of this.tracked.values()) {
-      t.mark?.remove();
-      t.unit.body.removeAttribute(STATE);
       t.unit.element.removeAttribute(SEEN);
-      this.visibility?.unobserve(t.unit.element);
+      this.visibility?.unobserve(t.unit.placement.slot);
     }
+    this.clearAds();
     this.tracked.clear();
     this.queue = [];
     this.sessions.clear();
-  }
-
-  private installStyle(): void {
-    if (this.doc.getElementById("signal-style")) return;
-    const style = this.doc.createElement("style");
-    style.id = "signal-style";
-    style.textContent = `[${STATE}="collapse"]{display:none!important}[${STATE}="dim"]{opacity:.45!important;transition:opacity .15s}[${STATE}="dim"]:hover{opacity:.95!important}`;
-    (this.doc.head ?? this.doc.documentElement).append(style);
+    this.summary.host.remove();
   }
 }

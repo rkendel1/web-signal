@@ -8,8 +8,11 @@ import type { Assessment, Dimension } from "../analysis/types.ts";
 export interface MarkHandlers {
   reveal(): void;
   hideAgain(): void;
+  /** Shows every unit in the run this note speaks for (consecutive collapsed comments). */
+  revealRun(keys: string[]): void;
   useful(): void;
   wronglyFiltered(): void;
+  correctlyFiltered(): void;
   alwaysShowAuthor?(): void;
 }
 
@@ -19,7 +22,7 @@ const STYLE = `
 :host{all:initial;display:block;margin:2px 0 4px;font:12.5px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--ink:#3b4a47;--soft:#6c7a77;--line:#d9e1df;--bg:#f4f7f6;--accent:#2f6f66}
 @media (prefers-color-scheme:dark){:host{--ink:#d6e2df;--soft:#93a5a1;--line:#33413e;--bg:#1d2624;--accent:#7cc4b8}}
 :host([data-inline]){display:inline-block;margin:0 6px 0 0;vertical-align:baseline}
-.row{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--soft);width:max-content;max-width:100%;box-sizing:border-box}
+.row{display:flex;align-items:center;gap:8px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--soft);width:max-content;max-width:100%;box-sizing:border-box}
 .row svg{color:var(--accent);flex:none}
 .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
 button{all:unset;cursor:pointer;color:var(--accent);font-weight:600;border-radius:6px;padding:1px 4px}
@@ -101,6 +104,7 @@ export function createMark(decision: Decision, assessment: Assessment, handlers:
     showButton,
     button("Mark as useful", () => (handlers.useful(), thanks("Thanks. Signal will always show this one.")), true),
     button("Wrongly filtered", () => (handlers.wronglyFiltered(), thanks("Noted. Signal will show this, and rules you correct twice are switched off (see Settings).")), true),
+    button("Right call", () => (handlers.correctlyFiltered(), thanks("Noted. The rules that caught this will stay on.")), true),
   );
   if (author && handlers.alwaysShowAuthor) actions.append(button(`Always show ${author}`, () => (handlers.alwaysShowAuthor!(), thanks(`Signal will always show ${author}.`)), true));
   panel.append(summary, bars, actions, note);
@@ -111,17 +115,27 @@ export function createMark(decision: Decision, assessment: Assessment, handlers:
     row.innerHTML = GLYPH;
     const why = document.createElement("span");
     why.className = "why";
-    why.textContent = `Signal tucked this away${decision.reasons[0] ? ` · ${decision.reasons[0]}` : ""}`;
+    const single = `Signal tucked this away${decision.reasons[0] ? ` · ${decision.reasons[0]}` : ""}`;
+    why.textContent = single;
+    let run: string[] = [];
     const toggle = button("Why?", () => {
       panel.hidden = !panel.hidden;
       toggle.setAttribute("aria-expanded", String(!panel.hidden));
     }, true);
     toggle.setAttribute("aria-expanded", "false");
     row.append(why, toggle, button("Show", () => {
+      if (run.length > 1) return handlers.revealRun(run);
       revealed = true;
       showButton.textContent = "Hide again";
       handlers.reveal();
     }));
+    // The transformation engine tells the first note of a run how many consecutive comments it speaks for.
+    host.addEventListener("signal-run", (e) => {
+      const detail = (e as CustomEvent<{ count: number; keys: string[] }>).detail;
+      run = detail.keys;
+      why.textContent = detail.count > 1 ? `Signal tucked away ${detail.count} comments here` : single;
+      toggle.hidden = detail.count > 1;
+    });
     root.append(row, panel);
   } else {
     const dot = button("", () => {

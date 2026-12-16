@@ -1,0 +1,26 @@
+{
+  "generated": "2026-12-16T19:09:05.479Z",
+  "licence": "Derived from EasyList and EasyPrivacy by The EasyList authors (https://easylist.to/), GPL-3.0-or-later or CC BY-SA 3.0 or later.",
+  "sources": {
+    "ads": {
+      "list": "https://easylist.to/easylist/easylist.txt",
+      "version": "202612161855",
+      "rules": 2908,
+      "domains": 49837,
+      "patternRules": 2357,
+      "exceptions": 540,
+      "notExpressible": 4457,
+      "overBudget": 0
+    },
+    "trackers": {
+      "list": "https://easylist.to/easylist/easyprivacy.txt",
+      "version": "202612161901",
+      "rules": 6384,
+      "domains": 47466,
+      "patternRules": 5515,
+      "exceptions": 859,
+      "notExpressible": 3186,
+      "overBudget": 0
+    }
+  }
+}

@@ -7,13 +7,29 @@
  * do not change.
  */
 import type { ContentItem } from "../analysis/types.ts";
+import type { Placement } from "../transform/transformer.ts";
 
 export interface FoundUnit {
-  /** The whole unit (a comment with its replies, a post). Marked as seen. */
+  /** The element the adapter recognised (marked as seen, so it is not taken in twice). */
   element: HTMLElement;
-  /** The element holding this unit's own text: what is collapsed or dimmed. Never contains replies. */
+  /** The element holding this unit's own text. Never contains replies. */
   body: HTMLElement;
+  /** Where the unit is, for the transformation engine: its whole slot, its own parts, whether replies hang under it. */
+  placement: Placement;
   item: ContentItem;
+}
+
+/**
+ * An advertisement the site placed in the page, found by its structure (the site's own ad components) or its visible
+ * label ("Sponsored", "Promoted"), never by what it says: a post that mentions a product is not an ad.
+ */
+export interface FoundAd {
+  /** What to take out of the layout: the whole ad container, so no gap is left. */
+  element: HTMLElement;
+  /** Stable for this page: the kind and a position or id. */
+  key: string;
+  /** "Sponsored post", "Video ad slot": shown in the restore list. */
+  label: string;
 }
 
 export interface PlatformAdapter {
@@ -28,6 +44,10 @@ export interface PlatformAdapter {
   threadId(doc: Document, url: URL): string;
   /** Units on the page that have text, not yet marked seen. Must be cheap: it runs after every batch of DOM changes. */
   scan(doc: Document, url: URL): FoundUnit[];
+  /** Ads not yet marked seen. */
+  ads?(doc: Document, url: URL): FoundAd[];
+  /** Where Signal's one-line page summary goes (before the discussion), when the page has a discussion. */
+  summaryAnchor?(doc: Document, url: URL): Element | null;
 }
 
 /** Text of an element with paragraph and line breaks kept, without forcing layout (no innerText). */
@@ -58,3 +78,12 @@ export function blockText(el: Element, limit = 6000): string {
 
 /** The attribute Signal sets on a unit it has taken in. */
 export const SEEN = "data-signal-seen";
+/** The attribute Signal sets on an ad it has taken in. */
+export const AD_SEEN = "data-signal-ad";
+
+/** Selector for elements of `selector` not yet taken in. */
+export const unseen = (selector: string, attr = SEEN): string =>
+  selector
+    .split(",")
+    .map((s) => `${s.trim()}:not([${attr}])`)
+    .join(",");

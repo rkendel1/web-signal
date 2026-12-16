@@ -2,12 +2,12 @@
  * The built-in engine: deterministic heuristics, no model, no network. Runs in the page script in well under a
  * millisecond per comment. It is the default engine and the baseline every other engine is measured against.
  */
-import { EXPERIENCE, GENERIC, MANIPULATION, REASONING, STRUCTURE, SYNTHETIC, type PhraseRule } from "./lexicon.ts";
+import { EXPERIENCE, GENERIC, MANIPULATION, REASONING, RITUAL, STRUCTURE, SYNTHETIC, type PhraseRule } from "./lexicon.ts";
 import { clamp01, contentWords, EMOJI, emojiCount, jaccard, language, normalize, saturate, shingles, specifics, stem, words } from "./text.ts";
 import type { AnalysisEngine, AnalysisSession, Assessment, ContentItem, Dimension, Finding, Level } from "./types.ts";
 
 export const HEURISTIC_ENGINE_ID = "signal.heuristic";
-export const HEURISTIC_ENGINE_VERSION = "1.0.0";
+export const HEURISTIC_ENGINE_VERSION = "1.1.0";
 
 export interface HeuristicOptions {
   /** Rule ids the person has switched off (by correcting them): they no longer count. */
@@ -24,23 +24,36 @@ interface Seen {
   words: number;
 }
 
+export interface Repeat {
+  of: string;
+  similarity: number;
+  /** "copy": nearly the same text; "template": the same opening as at least two earlier comments (bot templates). */
+  kind?: "copy" | "template";
+}
+
+/** Words that open a comment; five of them shared by three comments is a template, not a coincidence. */
+const OPENING = 5;
+/** A leading reply mention ("@name ") is addressing, not content. */
+export const stripMentions = (text: string): string => text.replace(/^[\s\u200b\u200c\u200d\ufeff]*(?:@[\p{L}\p{N}_.\-]+[\s:,\u200b]*)+/u, "").trim();
+
 /** Earlier items per thread, for repetition. Bounded so long pages stay cheap. */
 export class DuplicateIndex {
   private readonly threads = new Map<string, Seen[]>();
+  private readonly openings = new Map<string, Map<string, string[]>>();
   private readonly limit: number;
   constructor(limit = 600) {
     this.limit = limit;
   }
 
   /** The earlier item this text nearly repeats, and how closely; then remembers it. */
-  check(item: ContentItem): { of: string; similarity: number } | null {
-    const norm = normalize(item.text);
+  check(item: ContentItem): Repeat | null {
+    const norm = normalize(stripMentions(item.text));
     const list = this.threads.get(item.threadId) ?? [];
     this.threads.set(item.threadId, list);
     if (list.some((s) => s.id === item.id)) return null;
     const wc = norm ? norm.split(" ").length : 0;
     const sh = shingles(norm);
-    let best: { of: string; similarity: number } | null = null;
+    let best: Repeat | null = null;
     if (norm) {
       for (const seen of list) {
         let sim = 0;
@@ -51,7 +64,18 @@ export class DuplicateIndex {
     }
     list.push({ id: item.id, norm, shingles: sh, words: wc });
     if (list.length > this.limit) list.shift();
-    return best;
+    if (best) return { ...best, kind: "copy" };
+    // Templates: the same first words as two earlier comments in the thread, with a different ending.
+    const head = norm.split(" ");
+    if (head.length >= OPENING + 2) {
+      const key = head.slice(0, OPENING).join(" ");
+      const byThread = this.openings.get(item.threadId) ?? new Map<string, string[]>();
+      this.openings.set(item.threadId, byThread);
+      const earlier = byThread.get(key) ?? [];
+      byThread.set(key, [...earlier, item.id].slice(-20));
+      if (earlier.length >= 2) return { of: earlier[0]!, similarity: 0.75, kind: "template" };
+    }
+    return null;
   }
 }
 
@@ -74,9 +98,9 @@ function matchRules(text: string, rules: readonly PhraseRule[], muted: ReadonlyS
 }
 
 /** Assesses one item. `duplicate` comes from the session's DuplicateIndex. */
-export function assessItem(item: ContentItem, duplicate: { of: string; similarity: number } | null, options: HeuristicOptions = {}): Assessment {
+export function assessItem(item: ContentItem, duplicate: Repeat | null, options: HeuristicOptions = {}): Assessment {
   const muted = options.mutedRules ?? new Set<string>();
-  const text = item.text.slice(0, 5000);
+  const text = stripMentions(item.text.slice(0, 5000));
   const allWords = words(text);
   const lang = language(text, allWords);
   const findings: Finding[] = [];
@@ -85,10 +109,12 @@ export function assessItem(item: ContentItem, duplicate: { of: string; similarit
   const generic = matchRules(text, GENERIC, muted, findings);
   const manip = matchRules(generic.covered, MANIPULATION, muted, findings);
   const synth = matchRules(manip.covered, SYNTHETIC, muted, findings);
-  // A year is bait only alongside other bait ("who's watching in 2026"), or as nearly the whole comment.
-  const yearIdx = findings.findIndex((f) => f.rule === "bait.year");
-  if (yearIdx >= 0 && !findings.some((f) => f.dimension === "manipulation" && f.rule !== "bait.year") && allWords.length > 6) findings.splice(yearIdx, 1);
-  let residual = synth.covered.replace(EMOJI, " ");
+  const ritual = matchRules(synth.covered, RITUAL, muted, findings);
+  // A year is a ritual only alongside another ("recommended in 2026", "who's watching in 2026"), or as nearly the
+  // whole comment: "the 2024 release fixed it" is not.
+  const yearIdx = findings.findIndex((f) => f.rule === "ritual.year");
+  if (yearIdx >= 0 && !findings.some((f) => (f.dimension === "manipulation" || f.dimension === "repetition") && f.rule !== "ritual.year") && allWords.length > 6) findings.splice(yearIdx, 1);
+  let residual = ritual.covered.replace(EMOJI, " ");
   const shortPraise = /^\s*(?:so\s+|such\s+an?\s+|very\s+|really\s+)?(?:nice|great|awesome|amazing|cool|beautiful|lovely|brilliant|excellent|fantastic|perfect|wonderful|gorgeous|epic|insane|sick|fire|love|loved)\b/i;
   if (!muted.has("generic.praise") && allWords.length <= 5 && shortPraise.test(text) && !/\?/.test(text) && !findings.some((f) => f.rule === "generic.praise")) {
     findings.push({ rule: "generic.praise", label: "Generic praise", dimension: "originality", weight: 0.5, match: text.trim().slice(0, 40) });
@@ -96,6 +122,8 @@ export function assessItem(item: ContentItem, duplicate: { of: string; similarit
   }
   const totalContent = contentWords(allWords);
   const residualContent = [...new Set(contentWords(words(residual)))];
+  // A check-in and nothing else ("21 years later", "recommended on 3 Sept"): the ritual is the whole comment.
+  if (ritual.hits && residualContent.length <= 1 && !muted.has("ritual.nothing-else")) findings.push({ rule: "ritual.nothing-else", label: "Only a check-in", dimension: "repetition", weight: 0.65 });
 
   // 2. Value dimensions.
   const sp = specifics(residual, lang);
@@ -153,8 +181,11 @@ export function assessItem(item: ContentItem, duplicate: { of: string; similarit
   }
   const synthetic = noisyOr([...weightsOf("synthetic"), ...structural]);
 
-  const repetition = duplicate ? clamp01(duplicate.similarity * 0.95) : 0;
-  if (duplicate) findings.push({ rule: "repetition.near-duplicate", label: duplicate.similarity === 1 ? "Repeats an earlier comment" : "Nearly repeats an earlier comment", dimension: "repetition", weight: repetition });
+  const copy = duplicate && duplicate.kind !== "template" ? clamp01(duplicate.similarity * 0.95) : 0;
+  if (copy) findings.push({ rule: "repetition.near-duplicate", label: duplicate!.similarity === 1 ? "Repeats an earlier comment" : "Nearly repeats an earlier comment", dimension: "repetition", weight: copy });
+  if (duplicate?.kind === "template" && !muted.has("repetition.template")) findings.push({ rule: "repetition.template", label: "Same template as other comments here", dimension: "repetition", weight: 0.6 });
+  // Rituals and templates repeat a thought; copies repeat the text.
+  const repetition = noisyOr(weightsOf("repetition"));
 
   // Generic: what is left after removing the formulas. Nothing left means nothing was said.
   const genericOnly = genericHits > 0 || (totalContent.length === 0 && emojiCount(text) > 0) ? (residualContent.length === 0 ? 0.8 : residualContent.length === 1 ? 0.65 : residualContent.length === 2 ? 0.4 : 0) : 0;
@@ -173,7 +204,7 @@ export function assessItem(item: ContentItem, duplicate: { of: string; similarit
     value: r2(value),
     noise: r2(noise),
     generic: r2(genericOnly),
-    confidence: confidenceOf({ wordCount: allWords.length, lang, value, noise, genericOnly, duplicate: Boolean(duplicate), lexiconHits: generic.hits + manip.hits + synth.hits }),
+    confidence: confidenceOf({ wordCount: allWords.length, lang, value, noise, genericOnly, duplicate: Boolean(duplicate), lexiconHits: generic.hits + manip.hits + synth.hits + ritual.hits }),
     findings: findings.map((f) => ({ ...f, weight: r2(f.weight) })),
     ...(duplicate ? { duplicateOf: duplicate.of } : {}),
     language: lang,
