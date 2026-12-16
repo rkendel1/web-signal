@@ -1,0 +1,360 @@
+diff --git a/packages/sdk/src/cli/main.ts b/packages/sdk/src/cli/main.ts
+index 754a4a4..bfc26f5 100644
+--- a/packages/sdk/src/cli/main.ts
++++ b/packages/sdk/src/cli/main.ts
+@@ -200,7 +200,7 @@ const COMMAND_HELP: Record<string, string> = {
+     "  FELTKIT_BROKER_GOOGLE_CLIENT_ID/_SECRET (docs: sign-in-broker). It prints the callback URL to register at each\n" +
+     "  provider.",
+   "target:browser-extension":
+-    "feltkit target:browser-extension [--instance <url>] [--surface sidepanel|popup|tab] [--out <dir>] [--name <n>]\n" +
++    "feltkit target:browser-extension [--instance <url> | --local] [--surface sidepanel|popup|tab] [--out <dir>] [--name <n>]\n" +
+     "                                  [--description <t>] [--version <v>] [--icon <png>] [--public-key <key>] [--no-zip] [--json]\n" +
+     "feltkit target:browser-extension --check [<dir>]\n" +
+     "  The application's frontend as a Manifest V3 browser extension, from the project as it is: the same React app\n" +
+@@ -212,6 +212,8 @@ const COMMAND_HELP: Record<string, string> = {
+     "  one host permission, granted at install) and keeps a bearer session in chrome.storage.local, locked to the\n" +
+     "  extension's own pages. It refuses an instance serving a different application. Sign in inside the app, or\n" +
+     "  paste a session from `feltkit session create`. The options page changes instance or disconnects.\n" +
++    "  --local builds an app that runs entirely in the browser: no instance, no connect screen, no session; its\n" +
++    "  state is the extension's own storage, and createClient() and invoke() are refused.\n" +
+     "  A page script is opt-in: with extension/page.ts in the project it is bundled as page.js and runs only on the\n" +
+     "  sites the person allows (pageAccess in @feltdb/feltkit/extension; none until then). It calls the app's\n" +
+     "  capabilities with invoke(), relayed by the extension with the session: the token never enters a web page.\n" +
+@@ -650,7 +652,8 @@ export async function main(argv = process.argv.slice(2), deps: MainDeps = {}): P
+     line(helpFor(command, positional[0]));
+     return 0;
+   }
+-  if (command === "--version" || command === "version" || flags.version) {
++  // A bare --version prints the SDK version; with a value (target:browser-extension --version 1.2.3) it is the command's option.
++  if (command === "--version" || command === "version" || flags.version === true) {
+     line(SDK_VERSION);
+     return 0;
+   }
+@@ -1040,6 +1043,7 @@ export async function main(argv = process.argv.slice(2), deps: MainDeps = {}): P
+         projectDir,
+         ...(str("out") ? { outDir: str("out")! } : {}),
+         ...(str("instance") ? { instance: str("instance")! } : {}),
++        ...(flags.local === true ? { local: true } : {}),
+         ...(str("name") ? { name: str("name")! } : {}),
+         ...(str("description") ? { description: str("description")! } : {}),
+         ...(str("version") ? { version: str("version")! } : {}),
+@@ -1050,7 +1054,7 @@ export async function main(argv = process.argv.slice(2), deps: MainDeps = {}): P
+       });
+       const shown = (path: string) => relative(process.cwd(), path) || ".";
+       if (json) {
+-        line(JSON.stringify({ ok: true, application: built.application, name: built.manifest.name, version: built.manifest.version, surface: built.surface, instance: built.instance, dir: built.dir, zip: built.zip, files: built.files, warnings: built.warnings, identity: built.identity }, null, 2));
++        line(JSON.stringify({ ok: true, application: built.application, name: built.manifest.name, version: built.manifest.version, surface: built.surface, instance: built.instance, local: built.local, dir: built.dir, zip: built.zip, files: built.files, warnings: built.warnings, identity: built.identity }, null, 2));
+         return 0;
+       }
+       line(`${symbols.ok} Extension  ${shown(built.dir)}  ${c.dim(`(${built.manifest.name} ${built.manifest.version}, Manifest V3, ${built.surface}, ${built.files.length} files, ${(directorySize(built.dir) / 1024).toFixed(0)} KB)`)}`);
+@@ -1058,9 +1062,9 @@ export async function main(argv = process.argv.slice(2), deps: MainDeps = {}): P
+       if (built.zip) line(`${symbols.ok} Web Store  ${shown(built.zip)}`);
+       line(`  ${c.bold("Identity")}   ${built.identity.id}  ${c.dim(`(${built.identity.source === "project" ? "kept in extension/identity.json" : built.identity.source === "generated" ? "new: written to extension/identity.json, commit it" : "from --public-key: written to extension/identity.json"})`)}`);
+       line(`  ${c.bold("Sign-in")}    ${built.identity.redirectUrl}  ${c.dim("(the redirect a provider sign-in started here returns to; apps trust this ID from extension/identity.json, or list it in auth.extensions)")}`);
+-      line(`  ${c.bold("Instance")}   ${built.instance ? `${built.instance} (the host permission, granted at install)` : "asked on first run; the browser grants access to that one address only"}`);
++      line(`  ${c.bold("Instance")}   ${built.local ? "none (--local): the app runs entirely in the browser, on the extension's own storage" : built.instance ? `${built.instance} (the host permission, granted at install)` : "asked on first run; the browser grants access to that one address only"}`);
+       line(`  ${c.bold("Page script")} ${built.pageScript ? `${built.pageScript} → page.js, on the sites the person allows (none until then)` : c.dim("none: nothing runs in web pages (add extension/page.ts for one)")}`);
+-      line(`  ${c.bold("Application")} ${built.application}: an instance serving another application is refused`);
++      if (!built.local) line(`  ${c.bold("Application")} ${built.application}: an instance serving another application is refused`);
+       for (const warning of built.warnings) line(`  ${c.yellow("warn")} ${warning}`);
+       line(c.dim(`\nTry it: chrome://extensions → Developer mode → Load unpacked → ${shown(built.dir)}`));
+       return 0;
+diff --git a/packages/sdk/src/extension/build.ts b/packages/sdk/src/extension/build.ts
+index d30e474..8cb7c64 100644
+--- a/packages/sdk/src/extension/build.ts
++++ b/packages/sdk/src/extension/build.ts
+@@ -12,6 +12,11 @@
+  * Around it: the manifest, the service worker, an options page, icons, and a ZIP for the Web Store. The result is
+  * validated (extension/validate.ts) before the build reports success.
+  *
++ * `--local` builds an application that runs entirely in the browser: no instance, no connect screen, no session, and no
++ * access to any instance's origin. The app keeps its state in the extension's own storage (`chrome.storage.local`), and
++ * its page script, if it has one, does its work in the page. `createClient()` and `invoke()` are refused: there is
++ * nothing to call.
++ *
+  * A page script is opt-in: with `extension/page.ts` (or .tsx, .js) in the project, it is bundled as `page.js` and the
+  * extension may run it on the sites the person allows (page.ts, page-host.ts). Without one, nothing runs in any page.
+  */
+@@ -35,6 +40,11 @@ export interface ExtensionBuildOptions {
+   projectDir: string;
+   /** Where the unpacked extension goes (default `dist/extension`). */
+   outDir?: string;
++  /**
++   * Build an application that runs entirely in the browser: no instance, no connect screen, no session. Its state is
++   * the extension's own storage. Not with `instance`.
++   */
++  local?: boolean;
+   /** Bake one instance into the build: its origin becomes a required host permission and the connect screen is skipped. */
+   instance?: string;
+   /** Display name (default: the application's name, capitalised). */
+@@ -64,8 +74,10 @@ export interface ExtensionBuildResult {
+   manifest: Record<string, any>;
+   application: string;
+   surface: ExtensionSurface;
+-  /** The baked instance origin, or null (the person connects on first run). */
++  /** The baked instance origin, or null (the person connects on first run, or the build is local). */
+   instance: string | null;
++  /** Built with `local`: no instance at all. */
++  local: boolean;
+   files: string[];
+   icon: string;
+   warnings: string[];
+@@ -144,6 +156,8 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+   if (!existsSync(join(projectDir, "index.html"))) {
+     throw new FeltKitError("CONFIGURATION", "A browser extension carries the application's frontend, and this project has no index.html.", { hint: "Add a frontend (npm create feltkit starts with one), or serve the backend only." });
+   }
++  const local = options.local === true;
++  if (local && options.instance !== undefined) throw new FeltKitError("INVALID_ARGUMENT", "A local extension has no instance: --local and --instance cannot both be given.", { hint: "Drop --instance for an app that runs entirely in the browser, or --local for one that talks to an instance." });
+   let instance: string | null = null;
+   if (options.instance !== undefined) {
+     try {
+@@ -167,12 +181,13 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+   // chrome.identity (launchWebAuthFlow) is what lets the extension complete a provider sign-in; ask for it only
+   // when the application has providers to sign in with.
+   const providers = loaded.app.options.auth?.providers;
+-  const hasProviders = Boolean(providers && (providers.google || providers.github || providers.oidc?.length));
++  // A local extension signs in to nothing.
++  const hasProviders = !local && Boolean(providers && (providers.google || providers.github || providers.oidc?.length));
+ 
+   const pageScript = findPageScript(projectDir);
+   const outDir = resolve(projectDir, options.outDir ?? join("dist", "extension"));
+   if (outDir === projectDir || projectDir.startsWith(outDir + sep)) throw new FeltKitError("INVALID_ARGUMENT", `--out ${outDir} would replace the project itself.`);
+-  const config = { application, title: displayName, instance };
++  const config = { application, title: displayName, instance, local };
+   const define = { __FELTKIT_EXTENSION__: JSON.stringify(config) };
+ 
+   // 1. The app: the project's own Vite config, plus the extension plugin, built for an extension page.
+@@ -197,7 +212,7 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+   // 2. The service worker and the options page: small bundles of this package's own modules.
+   const esbuild = await import("esbuild");
+   const common = { bundle: true, format: "esm" as const, platform: "browser" as const, target: "chrome114", minify: true, logLevel: "silent" as const, legalComments: "none" as const };
+-  await esbuild.build({ ...common, entryPoints: [own("service-worker")], outfile: join(outDir, "background.js"), define: { __FELTKIT_SURFACE__: JSON.stringify(surface), __FELTKIT_PAGE__: JSON.stringify(PAGE), __FELTKIT_PAGE_SCRIPT__: JSON.stringify(Boolean(pageScript)) } });
++  await esbuild.build({ ...common, entryPoints: [own("service-worker")], outfile: join(outDir, "background.js"), define: { __FELTKIT_SURFACE__: JSON.stringify(surface), __FELTKIT_PAGE__: JSON.stringify(PAGE), __FELTKIT_PAGE_SCRIPT__: JSON.stringify(Boolean(pageScript)), __FELTKIT_LOCAL__: JSON.stringify(local) } });
+   if (pageScript) {
+     // A content script is a classic script, not a module: one self-contained file. `@feltdb/feltkit/extension` is
+     // this package's own page module, whichever copy the project resolves.
+@@ -245,11 +260,12 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+     // One instance, granted at install (--instance), or one origin the person grants at connect time. A page script
+     // adds the sites the person allows, one by one or all at once: optional, never granted at install.
+     ...(instance ? { host_permissions: [originPattern(instance)] } : {}),
+-    ...(instance && !pageScript
++    // A local build asks for no instance's origin at all: only the sites its page script may run on.
++    ...((instance || local) && !pageScript
+       ? {}
+       : {
+           optional_host_permissions: [
+-            ...new Set([...(instance ? [] : ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*"]), ...(pageScript ? ["https://*/*", "http://*/*"] : [])]),
++            ...new Set([...(instance || local ? [] : ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*"]), ...(pageScript ? ["https://*/*", "http://*/*"] : [])]),
+           ],
+         }),
+     content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
+@@ -287,6 +303,7 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+     application,
+     surface,
+     instance,
++    local,
+     files: files.map((file) => relative(outDir, file).split(sep).join("/")),
+     icon: icon.source,
+     warnings: check.warnings,
+diff --git a/packages/sdk/src/extension/client-shim.ts b/packages/sdk/src/extension/client-shim.ts
+index 2532482..a70f91e 100644
+--- a/packages/sdk/src/extension/client-shim.ts
++++ b/packages/sdk/src/extension/client-shim.ts
+@@ -7,7 +7,10 @@ import { createClient as createFeltKitClient, type ClientOptions } from "../clie
+ export * from "../client/index.js";
+ 
+ export function createClient(options: ClientOptions = {}): ReturnType<typeof createFeltKitClient> {
+-  const host = (globalThis as { __feltkitExtension?: { url: string; tokens: NonNullable<ClientOptions["tokens"]> } }).__feltkitExtension;
++  const host = (globalThis as { __feltkitExtension?: { url: string; tokens: NonNullable<ClientOptions["tokens"]>; local?: boolean } }).__feltkitExtension;
+   if (!host) throw new Error("The extension host is not connected: createClient() ran before the connection was made.");
++  if (host.local && options.url === undefined) {
++    throw new Error("This extension was built with --local: it has no instance, so createClient() has nothing to connect to. Keep the app's state in chrome.storage.local.");
++  }
+   return createFeltKitClient({ url: host.url, session: "bearer", tokens: host.tokens, ...options });
+ }
+diff --git a/packages/sdk/src/extension/host-core.ts b/packages/sdk/src/extension/host-core.ts
+index d134ec3..79f0e9c 100644
+--- a/packages/sdk/src/extension/host-core.ts
++++ b/packages/sdk/src/extension/host-core.ts
+@@ -24,6 +24,8 @@ export interface ExtensionConfig {
+   title: string;
+   /** An instance baked into the build (`--instance`): the only one this extension talks to. */
+   instance: string | null;
++  /** Built with `--local`: the app runs entirely in the browser, with no instance. */
++  local?: boolean;
+ }
+ 
+ /** What the extension publishes for `createClient()`. */
+@@ -31,6 +33,8 @@ export interface ExtensionHost {
+   url: string;
+   tokens: TokenStoreLike;
+   application: string;
++  /** No instance: `createClient()` is refused. */
++  local?: boolean;
+ }
+ 
+ declare global {
+@@ -51,6 +55,12 @@ export interface HostDependencies {
+ export async function startHost(config: ExtensionConfig, dependencies: HostDependencies = {}): Promise<ExtensionHost> {
+   const chrome = dependencies.chrome ?? (globalThis as unknown as { chrome?: ChromeLike }).chrome;
+   if (!chrome?.storage?.local) throw new Error("This page must run as a browser extension page (chrome.storage is not available).");
++  if (config.local) {
++    // Nothing to connect to and no session to keep: the app starts at once, on the extension's own storage.
++    const host: ExtensionHost = { url: "", tokens: createTokenStore(chrome, null), application: config.application, local: true };
++    globalThis.__feltkitExtension = host;
++    return host;
++  }
+   await lockStorage(chrome);
+ 
+   const stored = await readConnection(chrome);
+diff --git a/packages/sdk/src/extension/options.ts b/packages/sdk/src/extension/options.ts
+index a2f1729..263d25b 100644
+--- a/packages/sdk/src/extension/options.ts
++++ b/packages/sdk/src/extension/options.ts
+@@ -25,6 +25,11 @@ async function render(): Promise<void> {
+   const main = document.createElement("main");
+   main.className = "options";
+   main.append(text("h1", config.title));
++  if (config.local) {
++    main.append(text("p", "This extension runs entirely in your browser. It is not connected to any instance and keeps no session."));
++    root.append(main);
++    return;
++  }
+   if (config.instance) {
+     main.append(text("p", `This build is fixed to ${config.instance}.`));
+   } else if (connection.instance) {
+@@ -56,4 +61,4 @@ async function render(): Promise<void> {
+ chrome.storage.onChanged?.addListener((changes, area) => {
+   if (area === "local" && (INSTANCE_KEY in changes || SESSION_KEY in changes)) void render();
+ });
+-void lockStorage(chrome).then(() => render());
++void (config.local ? render() : lockStorage(chrome).then(() => render()));
+diff --git a/packages/sdk/src/extension/page-host.ts b/packages/sdk/src/extension/page-host.ts
+index 6a20c3f..211412e 100644
+--- a/packages/sdk/src/extension/page-host.ts
++++ b/packages/sdk/src/extension/page-host.ts
+@@ -100,7 +100,7 @@ const isInvoke = (message: unknown): message is InvokeRequest => {
+ };
+ 
+ /** Registers the listeners (synchronously, at the worker's top level, as Manifest V3 requires) and syncs once. */
+-export function startPageHost(chrome: PageHostChrome): void {
++export function startPageHost(chrome: PageHostChrome, options: { local?: boolean } = {}): void {
+   const sync = () => void syncPageScript(chrome).catch(() => undefined);
+   chrome.runtime.onMessage.addListener((message, sender, respond) => {
+     if (!isInvoke(message)) return false;
+@@ -108,6 +108,10 @@ export function startPageHost(chrome: PageHostChrome): void {
+       respond({ ok: false, error: { code: "FORBIDDEN", message: "Only this extension's page script may call through it." } });
+       return false;
+     }
++    if (options.local) {
++      respond({ ok: false, error: { code: "UNAVAILABLE", message: "This extension runs locally, without an instance: there are no capabilities to call." } });
++      return false;
++    }
+     void relayInvoke(chrome, message).then(respond);
+     return true; // answered asynchronously
+   });
+diff --git a/packages/sdk/src/extension/service-worker.ts b/packages/sdk/src/extension/service-worker.ts
+index 16b1d4f..2cf08a8 100644
+--- a/packages/sdk/src/extension/service-worker.ts
++++ b/packages/sdk/src/extension/service-worker.ts
+@@ -11,6 +11,8 @@ import { startPageHost } from "./page-host.js";
+ declare const __FELTKIT_SURFACE__: "sidepanel" | "popup" | "tab";
+ declare const __FELTKIT_PAGE__: string;
+ declare const __FELTKIT_PAGE_SCRIPT__: boolean;
++/** Built with --local: no instance, no session, so the storage holds nothing a page script must not read. */
++declare const __FELTKIT_LOCAL__: boolean;
+ 
+ interface WorkerChrome {
+   runtime: { onInstalled: { addListener(l: () => void): void }; onStartup: { addListener(l: () => void): void }; getURL(path: string): string };
+@@ -24,7 +26,9 @@ const chrome = (globalThis as unknown as { chrome: WorkerChrome }).chrome;
+ 
+ async function lockStorage(): Promise<void> {
+   try {
+-    await chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
++    // A local build keeps no session; its page script reads the app's settings from the same storage. Said
++    // explicitly, so a build that once held a session does not keep the old access level.
++    await chrome.storage.local.setAccessLevel?.({ accessLevel: __FELTKIT_LOCAL__ ? "TRUSTED_AND_UNTRUSTED_CONTEXTS" : "TRUSTED_CONTEXTS" });
+   } catch {
+     /* the extension declares no content scripts, so none can read its storage either way */
+   }
+@@ -37,7 +41,7 @@ async function configure(): Promise<void> {
+ 
+ // On install, on browser start, and every time the worker itself starts (it is stopped and restarted at will):
+ // everything here is idempotent, and none of it may depend on which of those happened.
+-if (__FELTKIT_PAGE_SCRIPT__) startPageHost(chrome as never);
++if (__FELTKIT_PAGE_SCRIPT__) startPageHost(chrome as never, { local: __FELTKIT_LOCAL__ });
+ chrome.runtime.onInstalled.addListener(() => void configure());
+ chrome.runtime.onStartup.addListener(() => void configure());
+ void configure();
+diff --git a/packages/sdk/test/extension-target.test.ts b/packages/sdk/test/extension-target.test.ts
+index 34a34ee..78e929f 100644
+--- a/packages/sdk/test/extension-target.test.ts
++++ b/packages/sdk/test/extension-target.test.ts
+@@ -639,6 +639,15 @@ test("feltkit target:browser-extension: builds, says what it made and how to loa
+   assert.deepEqual([report.application, report.name, report.version, report.surface, report.instance, report.zip], ["tasks", "Tasks", "0.1.0", "sidepanel", null, null]);
+   assert.ok(report.files.includes("manifest.json"));
+ 
++  // --version with a value is the extension's version, not a request for FeltKit's own version.
++  const versioned = await cli("target:browser-extension", "--cwd", TASKS, "--out", join(scratch, "cli-version", "extension"), "--no-zip", "--json", "--version", "2.5.0");
++  assert.equal(versioned.code, 0, versioned.out);
++  assert.equal(JSON.parse(versioned.out).version, "2.5.0");
++  // --local from the command line.
++  const local = await cli("target:browser-extension", "--cwd", TASKS, "--out", join(scratch, "cli-local", "extension"), "--no-zip", "--json", "--local");
++  assert.equal(local.code, 0, local.out);
++  assert.deepEqual([JSON.parse(local.out).local, JSON.parse(local.out).instance], [true, null]);
++
+   // Errors are thrown to the process entry point, which prints them and exits 1.
+   await assert.rejects(cli("target:browser-extension", "--cwd", TASKS, "--surface", "overlay"), /Unknown surface "overlay"/);
+ });
+@@ -824,3 +833,51 @@ test("build: extension/page.ts becomes page.js, run only on sites the person all
+   assert.deepEqual(unbaked.manifest.optional_host_permissions, ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*", "http://*/*"]);
+   assert.equal(unbaked.manifest.host_permissions, undefined);
+ });
++
++// ── --local: an application that runs entirely in the browser ─────────────────────────────────
++
++test("build --local: no instance, no connect screen, no session; the page script's sites are the only access, all optional", async () => {
++  const project = `${TASKS}-local`;
++  cpSync(TASKS, project, { recursive: true });
++  after(() => rmSync(project, { recursive: true, force: true }));
++  mkdirSync(join(project, "extension"), { recursive: true });
++  writeFileSync(join(project, "extension", "page.ts"), `document.documentElement.dataset.localMarker = "LOCAL-PAGE-MARKER";\n`);
++  const out = join(scratch, "tasks-local", "extension");
++  const result = await buildBrowserExtension({ projectDir: project, outDir: out, zip: false, local: true, surface: "popup" });
++  assert.equal(result.local, true);
++  assert.equal(result.instance, null);
++  const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
++  assert.equal(manifest.host_permissions, undefined, "no access granted at install");
++  assert.deepEqual(manifest.optional_host_permissions, ["https://*/*", "http://*/*"], "only the sites the person allows the page script on; no instance origins");
++  assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting", "storage"], "no identity: a local extension signs in to nothing");
++  assert.equal(validateExtension(out).ok, true, validateExtension(out).problems.join("; "));
++  const worker = readFileSync(join(out, "background.js"), "utf8");
++  assert.match(worker, /TRUSTED_AND_UNTRUSTED_CONTEXTS/, "storage is readable by the page script: it holds no session");
++  assert.match(worker, /runs locally, without an instance/, "the relay refuses capability calls");
++
++  // Without a page script, a local build asks for no host access at all.
++  const bare = await buildBrowserExtension({ projectDir: TASKS, outDir: join(scratch, "tasks-local-bare", "extension"), zip: false, local: true });
++  assert.equal(bare.manifest.optional_host_permissions, undefined);
++  assert.equal(bare.manifest.host_permissions, undefined);
++
++  await assert.rejects(buildBrowserExtension({ projectDir: TASKS, outDir: join(scratch, "local-and-instance"), local: true, instance: "https://tasks.example.com" }), /--local and --instance/);
++});
++
++test("--local host: starts at once with no connect screen and no storage lock; createClient() is refused with the reason", async () => {
++  const chrome = fakeChrome();
++  let screens = 0;
++  const host = await startHost({ application: "tasks", title: "Tasks", instance: null, local: true }, { chrome, connectScreen: (async () => (screens++, { instance: "x" })) as never });
++  assert.equal(screens, 0, "no connect screen");
++  assert.equal(host.local, true);
++  assert.equal(chrome.accessLevel, null, "the page does not lock storage in a local build");
++  const { createClient: shimmed } = await import("../src/extension/client-shim.js");
++  assert.throws(() => shimmed(), /built with --local/);
++  globalThis.__feltkitExtension = undefined;
++});
++
++test("--local relay: a page script's invoke() is answered UNAVAILABLE, never sent anywhere", async () => {
++  const chrome = fakePageChrome({});
++  startPageHost(chrome as unknown as PageHostChrome, { local: true });
++  const reply = await chrome.send({ type: INVOKE_MESSAGE, capability: "tasks.list", input: {} }, { id: "self", tab: { id: 1 } });
++  assert.deepEqual(reply, { ok: false, error: { code: "UNAVAILABLE", message: "This extension runs locally, without an instance: there are no capabilities to call." } });
++});

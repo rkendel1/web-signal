@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-16T18:54:43.876Z",
+  "unkernel": "0.3.0-261211-8c60aa6",
+  "host": {
+    "node": "v26.15.0",
+    "cpus": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "hostBaseline": {
+    "coldMs": [
+      60.7,
+      59.9,
+      60.7
+    ],
+    "warmMicrosPerItem": [
+      116,
+      111,
+      106
+    ]
+  },
+  "distroFetchMs": 1025,
+  "rssBeforeBootMB": 100,
+  "bootMs": 80,
+  "rssAfterBootMB": 174,
+  "provisionNodeMs": 7642,
+  "guestNode": "arm64 v22.24.0",
+  "provisionStderr": "",
+  "guestNodeStartMs": 236,
+  "guestNodeStartExit": 0,
+  "guestRuns": [
+    {
+      "wallMs": 27193,
+      "coldMs": 2065.8,
+      "warmMicrosPerItem": 5386
+    },
+    {
+      "wallMs": 27752,
+      "coldMs": 2216.8,
+      "warmMicrosPerItem": 5464
+    },
+    {
+      "wallMs": 26497,
+      "coldMs": 2110.5,
+      "warmMicrosPerItem": 5229
+    }
+  ],
+  "sameDecisionsAsHost": true,
+  "singleItemExecMs": [
+    1990,
+    1876,
+    1699
+  ],
+  "rssPeakMB": 590
+}
