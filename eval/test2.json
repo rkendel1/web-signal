@@ -1,0 +1,70 @@
+{
+  "about": "SECOND held-out set. Written after the first test run exposed misses, but before any fix for them was made, and committed before those fixes. Used only to check that the fixes generalise. Hand-authored; same labelling rules.",
+  "threads": [
+    {
+      "id": "u1", "platform": "reddit",
+      "title": "My 3D printer's first layer won't stick to the bed",
+      "body": "Ender 3 V2, PLA, glass bed at 60°C. Tried glue stick. Corners lift after 5 minutes.",
+      "items": [
+        { "id": "u1-01", "label": "keep", "tags": ["technical"], "text": "Clean the glass with dish soap and hot water, not IPA. IPA just spreads the fingerprint oils around. Then re-level with a sheet of paper at temperature, the glass expands." },
+        { "id": "u1-02", "label": "filter", "tags": ["empty-agreement"], "text": "Same problem here, following for answers" },
+        { "id": "u1-03", "label": "filter", "tags": ["ai-slop"], "text": "Bed adhesion issues can be frustrating! There are several factors that can affect first layer adhesion, including bed leveling, temperature, and surface preparation. It's important to experiment with different settings to find what works best for your printer. Don't give up — every printer is unique! Happy printing! 🖨️" },
+        { "id": "u1-04", "label": "keep", "tags": ["question", "short"], "text": "What's your Z offset? And is the fan on for the first layer?" },
+        { "id": "u1-05", "label": "keep", "tags": ["experience"], "text": "Corners lifting after a few minutes was a draft from a window for me. Put a cardboard box over the printer and it stopped." },
+        { "id": "u1-06", "label": "review", "tags": ["humor", "short"], "text": "have you tried yelling at it" },
+        { "id": "u1-07", "label": "filter", "tags": ["generic-praise"], "text": "Nice print though!" }
+      ]
+    },
+    {
+      "id": "u2", "platform": "youtube",
+      "title": "The surprising physics of a cat landing on its feet",
+      "body": "",
+      "items": [
+        { "id": "u2-01", "label": "filter", "tags": ["generic-praise"], "text": "Love this channel ❤️❤️" },
+        { "id": "u2-02", "label": "filter", "tags": ["generic-praise"], "text": "Such a great explanation 👏" },
+        { "id": "u2-03", "label": "keep", "tags": ["technical", "timestamp"], "text": "The bit at 6:12 about the cat bending at the waist so the front and back halves rotate in opposite directions is the part that answers the 'conservation of angular momentum' objection. Most explanations skip it." },
+        { "id": "u2-04", "label": "filter", "tags": ["engagement-bait"], "text": "Who's here after the cat video went viral? 🐱👇" },
+        { "id": "u2-05", "label": "keep", "tags": ["humor"], "text": "My cat watched this with me and then fell off the couch. Peer review rejected." },
+        { "id": "u2-06", "label": "filter", "tags": ["spam"], "text": "Want to grow your channel fast? I can get you 10k subscribers, message me on Telegram" },
+        { "id": "u2-07", "label": "filter", "tags": ["ai-slop"], "text": "This video is a perfect blend of science and fun! The way you explain complex physics concepts in such an engaging and accessible manner is truly impressive. Keep up the fantastic work! 🌟" },
+        { "id": "u2-08", "label": "keep", "tags": ["question"], "text": "Does this work for cats with no tail? Our manx always lands fine so I guess the tail isn't the main thing?" }
+      ]
+    },
+    {
+      "id": "u3", "platform": "reddit",
+      "title": "Python vs JavaScript for a first programming language?",
+      "body": "",
+      "items": [
+        { "id": "u3-01", "label": "filter", "tags": ["ai-slop"], "text": "Both Python and JavaScript are great choices for beginners! Python is known for its readable syntax, while JavaScript is essential for web development. Ultimately, the best language depends on your goals and interests. Whichever you choose, the most important thing is to start coding and have fun! 😊" },
+        { "id": "u3-02", "label": "keep", "tags": ["disagreement"], "text": "JavaScript, if you want to see results quickly. You can open the browser console right now and type code, no install. Python's setup on Windows still trips up beginners with PATH issues." },
+        { "id": "u3-03", "label": "keep", "tags": ["experience"], "text": "I taught both to adult beginners for 4 years. Python students got stuck less in the first month, JS students stayed motivated longer because they could build a web page. Pick by what keeps you going." },
+        { "id": "u3-04", "label": "filter", "tags": ["empty-agreement"], "text": "Good question, I've been asking myself the same thing" },
+        { "id": "u3-05", "label": "review", "tags": ["short"], "text": "python" },
+        { "id": "u3-06", "label": "keep", "tags": ["recommendation"], "text": "Whichever you pick, do CS50 from Harvard. It's free and covers C, Python and JavaScript, so you get to compare." }
+      ]
+    },
+    {
+      "id": "u4", "platform": "youtube",
+      "title": "Daft Punk - Something About Us (Live)",
+      "body": "",
+      "items": [
+        { "id": "u4-01", "label": "filter", "tags": ["generic-praise"], "text": "Love this song so much" },
+        { "id": "u4-02", "label": "filter", "tags": ["generic-praise", "duplicate"], "text": "love this song so much ❤️" },
+        { "id": "u4-03", "label": "keep", "tags": ["observation"], "text": "The way the vocoder slides into the last line every time still gets me. It sounds like a robot trying to remember a feeling." },
+        { "id": "u4-04", "label": "filter", "tags": ["engagement-bait"], "text": "Like if you're listening in 2026 🎧" },
+        { "id": "u4-05", "label": "keep", "tags": ["non-english"], "text": "Cette chanson passait à notre mariage en 2009. On l'écoute encore chaque année le jour de notre anniversaire." }
+      ]
+    },
+    {
+      "id": "u5", "platform": "reddit",
+      "title": "Is a heat pump worth it in a cold climate?",
+      "body": "Minnesota, 1,800 sq ft house built 1975, currently natural gas furnace.",
+      "items": [
+        { "id": "u5-01", "label": "keep", "tags": ["evidence", "technical"], "text": "Modern cold-climate units (look for NEEP's cold climate list) keep a COP above 2 down to about -15°F. Below that you'll want the gas furnace as backup. In a 1975 house, air sealing and attic insulation first will cut the size of heat pump you need by a lot." },
+        { "id": "u5-02", "label": "filter", "tags": ["ai-slop"], "text": "Heat pumps can be a great option for many homeowners, but it's important to consider factors such as climate, insulation, and energy costs. Consulting with a qualified HVAC professional can help you determine whether a heat pump is the right choice for your unique situation." },
+        { "id": "u5-03", "label": "keep", "tags": ["experience"], "text": "Did this in Duluth in 2023. Bills went from about $180/month in winter (gas) to $140 (electric), but we also added insulation the same year so it's not a clean comparison." },
+        { "id": "u5-04", "label": "filter", "tags": ["spam"], "text": "We install heat pumps across the Midwest! DM me for a free quote 🔥" }
+      ]
+    }
+  ]
+}
