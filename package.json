@@ -2,19 +2,24 @@
   "name": "signal",
   "private": true,
   "version": "0.1.0",
-  "description": "Signal: a free browser extension that filters low-value content on Reddit and YouTube, locally.",
+  "description": "Signal: a FeltKit application and browser extension that cleans Reddit and YouTube pages: ads, engagement bait, repeats and empty comments.",
   "type": "module",
   "engines": {
     "node": ">=26"
   },
   "scripts": {
+    "dev": "feltkit dev",
+    "build": "feltkit build",
+    "start": "feltkit start",
+    "test": "feltkit test",
+    "inspect": "feltkit inspect",
+    "deploy": "feltkit deploy",
+    "typecheck": "tsc --noEmit",
     "build:rules": "node scripts/build-network-rules.mjs",
-    "build:extension": "feltkit target:browser-extension --local --surface popup",
+    "build:extension": "feltkit target:browser-extension --surface popup",
     "check:extension": "feltkit target:browser-extension --check",
     "eval": "node eval/run.ts --set test && node eval/run.ts --set test2",
-    "test": "node --test tests/*.test.ts",
-    "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.mjs"
   },
   "dependencies": {
     "@feltdb/feltkit": "0.6.8",

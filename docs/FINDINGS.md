@@ -1,6 +1,6 @@
 # Signal: findings and milestone report
 
-Date: 2026-12-16. Sections M1–M5 are the phases of milestone 1; "Milestone 2" follows them. Everything below was run in a Linux cloud container with headless Chromium 158 driven by Playwright. Raw outputs are in `docs/evidence/` and `eval/results/`.
+Date: 2026-12-16. Sections M1–M5 are the phases of milestone 1; "Milestone 2" follows them; "Signal as a FeltKit application" (the restructure into the starter's format, with state on the instance) is the latest and supersedes M1's `--local` mode. Everything below was run in a Linux cloud container with headless Chromium 158 driven by Playwright. Raw outputs are in `docs/evidence/` and `eval/results/`.
 
 **What was not possible here:** the container cannot reach live Reddit (HTTP 403, "blocked by network security") or YouTube (HTTP 429). So:
 
@@ -19,9 +19,9 @@ The selectors in `shared/adapters/` have not been checked against live markup. T
 | YouTube adapter (comments and replies, SPA navigation) | Implemented; tested on reconstructed markup only |
 | Reveal, explanations, corrections, rule muting, author allowlist | Implemented, browser-tested |
 | Popup and settings (site access, pause, off, intensity, export/import/reset) | Implemented, browser-tested, screenshot in `evidence/popup.png` |
-| FeltKit deployment | Built with FeltKit's browser-extension target, which needed a new `--local` mode (patch included, not yet upstream) |
+| FeltKit application | The `tasks` starter's layout; settings and feedback in FeltDB collections behind capabilities; the extension is FeltKit's target built against the instance. The patch is down to network rulesets and a `--version` fix (see the last section) |
 | Upgrade keeps identity and preferences | Browser-tested (0.1.0 → 0.1.1) |
-| Privacy: no requests, works offline | Browser-tested |
+| Privacy: no request but to the instance; cleans offline with the defaults | Browser-tested |
 | Unkernel | Prototype ran; benchmarked; **recommendation: reject for now** |
 | Live-site validation | Milestone 2: YouTube comments, navigation, network blocking and the reading view on live sites. Reddit and YouTube playback still **not done** (refused from this environment); see Milestone 2 |
 | Page transformation, ads, reading view | Milestone 2 below |
@@ -35,6 +35,8 @@ The selectors in `shared/adapters/` have not been checked against live markup. T
 - Its page-script relay forwards capability calls to the instance.
 
 I built the stock target with Signal's popup and loaded it in Chromium. The popup showed only "Connect this extension to your signal instance". A free, account-less, serverless extension cannot be built with it as published.
+
+*Superseded: Signal is now a FeltKit application with an instance, and `--local` is gone; see "Signal as a FeltKit application". This section is kept as the record of what was tried.*
 
 Rather than bypass FeltKit, I added a **`--local` mode** to the target, on a FeltKit branch (`extension-local-mode`, not pushed). It is saved here as [`feltkit-local-mode.patch`](feltkit-local-mode.patch), 8 files, +120/−16:
 
@@ -274,8 +276,39 @@ Signal does not block every ad. It cannot touch ads inside YouTube's player. It 
    - YouTube playback with `api/stats/qoe` blocked (if it breaks, drop that rule);
    - YouTube in-feed and search ads, which need a page that serves them.
 2. **A blind live sample.** The held-out run above is contaminated. 50–100 comments from threads nobody has looked at would give an honest recall.
-3. **FeltKit upstream.** `--local`, the `--version` fix and network rulesets are still a patch (`docs/feltkit-local-mode.patch`). The `'wasm-unsafe-eval'` validator gap is reported and not patched.
+3. **FeltKit upstream.** Network rulesets and the `--version` fix are still a patch (`docs/feltkit-network-rules.patch`). The `'wasm-unsafe-eval'` validator gap is reported and not patched.
 4. **Network rules are a subset.** 7,643 network entries (4,457 EasyList, 3,186 EasyPrivacy; cosmetic rules not counted) cannot be expressed in declarativeNetRequest and are dropped (counted in `extension/rules-sources.json`). The rulesets are a snapshot: refreshing them means running `npm run build:rules` and shipping a new version.
 5. **Non-English.** The rules are English. Other languages get structural signals only, at low confidence.
 6. **No local model.** None is needed for the current results. The contract allows one.
 7. **Not built:** other platforms (out of scope).
+8. **Sign-in in the extension is dev sign-in and password accounts only.** Provider sign-in (GitHub, Google) works in FeltKit's extension host but Signal configures no providers. Links in e-mails (verify, reset) open the web app, not the extension (FeltKit gap X6).
+9. **A page reads preferences when it loads, when the popup changes them, and when the tab becomes visible again.** A page script cannot hold a live query, so a change made in another browser reaches an open, visible tab only on one of those.
+
+## Signal as a FeltKit application
+
+**Why.** Signal was a browser extension that used FeltKit's target in a patched `--local` mode, with its state in `chrome.storage.local`. That is not what a FeltKit app looks like. It is now the `tasks` starter (`npx feltkit create --template tasks`) with Signal merged into it, and its state lives on the application's FeltDB instance.
+
+**What moved where.**
+
+| Before | Now |
+|---|---|
+| `feltkit/app.ts`: name and roles only | roles (`member: ["signal.*"]`), accounts, a dev user, and two collections: `settings` (one per person, unique on `owner`) and `corrections` (indexed on `owner, at`) |
+| `shared/settings/store.ts` on `chrome.storage.local` | `feltkit/preferences.ts` and `feltkit/corrections.ts`: 2 queries and 5 mutations, each published as a capability, each acting on the caller's own records. The rules (validation, what a correction changes, when a rule is muted) stay pure in `shared/settings/preferences.ts`, so the backend, the page and the tests use the same code |
+| Page script read storage, wrote corrections with a read-modify-write | `extension/page.ts` calls `preferences.get`, `corrections.record` and `authors.allow` with FeltKit's `invoke`. A correction takes effect on the page at once and is then recorded; the instance's answer is what the page keeps |
+| Popup read storage, listened to `storage.onChanged` | `src/main.tsx` is the starter's (`createClient`, `FeltKitProvider`); the popup reads with `useQueryState(api.preferences.get)` (live) and writes with `useMutation`, then tells its tab to read again and syncs the browser's network rules |
+| No account | Sign in (dev user in development; e-mail and password accounts). Signed out, or the instance unreachable: the page cleans with the defaults and the popup says so |
+| Extension only | The same app is also the web app on the instance (settings and feedback; no tab to clean) |
+
+From the starter, as is: `AGENTS.md`, `CLAUDE.md`, `feltkit.scaffold.json`, `public/` (icons, `theme.js`), `src/theme.tsx` (Signal's CSS now uses the starter's `light-dark()` and `data-theme` scheme; the switch is in Settings), the `.gitignore`, and the `package.json` scripts (`dev`, `build`, `start`, `test` = `feltkit test`, `inspect`, `deploy`). Left out on purpose: the starter's `native/` app, its `shared/rules.ts` (Signal's popup has its own one-line error wording), and the `@feltdb/webllm` and `@mlc-ai/web-llm` dependencies, which Signal does not use. `tsconfig.json` is Signal's (it also covers `shared/`, `extension/`, `eval/`, `tests/`).
+
+**The FeltKit patch shrank.** Without `--local`, the patch is network rulesets (`extension/rules/*.json` into `declarative_net_request`, with validation) and the `--version` fix: 4 files, +102/−3, in `docs/feltkit-network-rules.patch`, applied by `scripts/feltkit-patch.sh`. FeltKit typechecks and its extension-target tests pass 31/31 with it (the 3 `--local` tests went with the mode).
+
+**Evidence.**
+
+- `tests/preferences.test.ts` (4 tests, `createTestApp`): defaults and validated saves (an invalid intensity is refused with `INVALID_ARGUMENT`); feedback mutes a rule named twice, undo, right calls protect; each person sees only their own, and nobody signed in gets `UNAUTHORIZED`; export, reset and import round-trip.
+- The browser tests now run against a real instance. The harness starts `feltkit dev` on a free port with temporary state, builds the extension with `--instance`, signs in as the dev user from the popup, and lets only that origin through. All 17 pass. They assert that pages run with the person's own preferences (`account: "signed-in"`), that every piece of feedback reached the instance, that feedback given on the page is what the instance then holds, that the session and settings survive a browser restart and an upgrade to 0.1.1, that with the network off the page still cleans with the defaults and reports `unreachable`, and that no request went anywhere but the instance.
+- `npm test` (`feltkit test`): 51 of 51 pass (unit, backend and browser), in three consecutive runs. Before that, 2 of 4 runs failed 3 browser tests. One test read the summary line before its next animation frame. Its tab stayed open, and the tests after it found that tab by address, which made 2 more fail. The test now waits for the text, and tabs are closed after every test. In the page runtime, overlapping reads of the preferences now apply only the latest, and an unchanged answer leaves the page alone. `npm run typecheck` is clean. `feltkit build` verifies 7 functions, 7 capabilities and 2 collections.
+- The web app was checked by hand in Chromium against `feltkit dev`. A setting changed there survives a reload. Sign-out shows the sign-in screen. The browser-only Sites card is hidden there.
+
+**Not done.** `tests/live/acceptance.mjs` now starts an instance, builds against it, signs in, and switches Signal on and off through the instance, as the popup does. A run after the change got through start-up and sign-in, then YouTube refused this container (HTTP 429), so the live on/off path is **not verified**. `tests/live/reader.mjs` still loads the prebuilt `dist/extension`. The reading view needs no preferences, so that is unaffected; it was not re-run. The bench (`tests/browser/bench.mjs`) builds against an instance and stays signed out, so it measures cleaning with the defaults. It was not re-run either.
+

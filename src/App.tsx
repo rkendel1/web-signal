@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMutation, useQueryState, useSession } from "@feltdb/feltkit/react";
+import { api } from "../feltkit/_generated/api";
 import type { ReaderReply } from "../extension/page.ts";
 import type { PageStatus } from "../shared/runtime/page-runtime.ts";
 import { syncNetworkRules } from "../shared/network/rules.ts";
-import { exportPreferences, importPreferences, ruleFeedback, siteState, undoCorrection } from "../shared/settings/preferences.ts";
+import { exportPreferences, importPreferences, normalizePreferences, ruleFeedback, siteState } from "../shared/settings/preferences.ts";
 import { CATEGORIES, INTENSITIES, type Category, type CorrectionVerdict, type Intensity, type Preferences } from "../shared/settings/schema.ts";
-import { loadPreferences, onPreferencesChanged, resetPreferences, savePreferences } from "../shared/settings/store.ts";
-import { activeTab, allowSupportedSites, allowedOrigins, hasAccess, pageStatus, reloadTab, removeSiteAccess, revealInPage, showAllInPage, toggleReader, undoInPage, type ActiveTab } from "./browser";
+import { activeTab, allowSupportedSites, allowedOrigins, hasAccess, inExtension, notifyPreferencesChanged, pageStatus, reloadTab, removeSiteAccess, revealInPage, showAllInPage, toggleReader, undoInPage, type ActiveTab } from "./browser";
+import { ThemeToggle } from "./theme";
 
 const INTENSITY_TEXT: Record<Intensity, { label: string; hint: string }> = {
   gentle: { label: "Gentle", hint: "Only clear noise is tucked away." },
@@ -42,10 +44,134 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
   );
 }
 
+/** A failed call, as a sentence for the person. */
+function describe(error: unknown): string {
+  const e = error as { code?: string; message?: string } | null;
+  if (e?.code === "UNAUTHORIZED") return "Sign in to continue.";
+  if (e?.code === "FORBIDDEN") return `Not allowed: ${e.message}`;
+  return e?.message ?? String(error);
+}
+
+/** The settings half of the preferences: what preferences.save takes (feedback is changed by its own functions). */
+const settingsOf = ({ schema: _schema, corrections: _corrections, ...settings }: Preferences) => settings;
+
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export function App() {
-  const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const { session, signInAsDevUser, signIn, signUp, signOut } = useSession();
+  const principal = session?.principal ?? null;
+
+  // In development, sign in as the first dev user so the app works on first load (as the starter does).
+  const tried = useRef(false);
+  useEffect(() => {
+    if (session && !principal && session.devUsers.length && !tried.current) {
+      tried.current = true;
+      void signInAsDevUser(session.devUsers[0]!.id);
+    }
+  }, [session, principal, signInAsDevUser]);
+
+  if (!session) return <main className="popup" aria-busy="true" />;
+  if (!principal)
+    return (
+      <main className="popup">
+        <Brand />
+        <SignIn devUsers={session.devUsers} accounts={session.accounts ?? null} onDevSignIn={signInAsDevUser} onSignIn={signIn} onSignUp={signUp} />
+      </main>
+    );
+  return <Signal who={principal.displayName ?? principal.id} signOut={signOut} />;
+}
+
+function Brand({ children }: { children?: ReactNode }) {
+  return (
+    <header>
+      <div className="brand">
+        <Glyph />
+        <span>Signal</span>
+      </div>
+      {children}
+    </header>
+  );
+}
+
+/** Signed out: Signal keeps a person's settings and feedback on the instance, so it needs to know who they are. */
+function SignIn(props: {
+  devUsers: Array<{ id: string; name: string; roles: string[] }>;
+  accounts: { signUp: boolean } | null;
+  onDevSignIn: (id: string) => Promise<void>;
+  onSignIn: (input: { email: string; password: string }) => Promise<void>;
+  onSignUp: (input: { email: string; password: string; name?: string }) => Promise<void>;
+}) {
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError("");
+    try {
+      await (mode === "in" ? props.onSignIn({ email, password }) : props.onSignUp({ email, password }));
+    } catch (e) {
+      setError(describe(e));
+    }
+  };
+  return (
+    <section className="card">
+      <h2>Sign in</h2>
+      <p className="fine">Signal keeps your settings and feedback in your account. Pages are still read and cleaned only in this browser.</p>
+      {props.devUsers.length > 0 && (
+        <div className="actions">
+          {props.devUsers.map((u) => (
+            <button key={u.id} type="button" onClick={() => void props.onDevSignIn(u.id).catch((e) => setError(describe(e)))}>
+              {u.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {props.accounts && (
+        <form className="signin" onSubmit={(e) => void submit(e)}>
+          <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="E-mail" />
+          <input type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
+          <div className="row-between">
+            <button type="submit" className="primary">
+              {mode === "in" ? "Sign in" : "Create account"}
+            </button>
+            {props.accounts.signUp && (
+              <button type="button" className="link" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+                {mode === "in" ? "Create an account" : "I have an account"}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+      {error && (
+        <p className="fine error-text" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** What the popup does to the person's preferences: every change goes to the instance, then to the page and the browser. */
+export interface Changes {
+  save: (next: Preferences) => void;
+  undo: (itemKey: string) => Promise<void>;
+  reset: () => Promise<void>;
+  replace: (prefs: Preferences) => Promise<void>;
+}
+
+function Signal({ who, signOut }: { who: string; signOut: () => Promise<void> }) {
+  const stored = useQueryState(api.preferences.get);
+  const saveSettings = useMutation(api.preferences.save);
+  const undoMutation = useMutation(api.corrections.undo);
+  const resetMutation = useMutation(api.preferences.reset);
+  const replaceMutation = useMutation(api.preferences.replace);
+  // A change shows at once; the live query then brings the instance's copy, which is what stays.
+  const [pending, setPending] = useState<{ prefs: Preferences; n: number } | null>(null);
+  const writes = useRef(0);
+  const [error, setError] = useState("");
+  const prefs = pending?.prefs ?? (stored.data ? normalizePreferences(stored.data) : null);
+
   const [tab, setTab] = useState<ActiveTab | null>(null);
   const [access, setAccess] = useState<boolean | null>(null);
   const [status, setStatus] = useState<PageStatus | null>(null);
@@ -64,39 +190,66 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    void loadPreferences().then(setPrefs);
-    onPreferencesChanged(setPrefs);
     void refresh();
+    if (!inExtension()) return;
     const timer = setInterval(() => void refresh(), 1500);
     return () => clearInterval(timer);
   }, [refresh]);
 
-  const save = (next: Preferences) => {
-    setPrefs(next);
-    void savePreferences(next).then(() => syncNetworkRules(next));
-  };
-  // The browser's network rules follow the settings; check once when the popup opens, in case they drifted.
+  // The browser's network rules follow the stored settings, wherever they were changed.
+  const storedPrefs = stored.data ? JSON.stringify(stored.data) : null;
   useEffect(() => {
-    if (prefs) void syncNetworkRules(prefs);
-  }, [prefs === null]);
+    if (stored.data) void syncNetworkRules(normalizePreferences(stored.data));
+  }, [storedPrefs]);
 
-  if (!prefs) return <main className="popup" aria-busy="true" />;
+  const write = async (shown: Preferences | null, run: () => Promise<unknown>) => {
+    const n = ++writes.current;
+    if (shown) setPending({ prefs: shown, n });
+    setError("");
+    try {
+      await run();
+      void notifyPreferencesChanged(tab);
+    } catch (e) {
+      setError(describe(e));
+    } finally {
+      setPending((p) => (p && p.n === n ? null : p));
+    }
+  };
+  const changes: Changes = {
+    save: (next) => void write(next, () => saveSettings({ settings: settingsOf(next) })),
+    undo: (itemKey) => write(null, () => undoMutation({ itemKey })),
+    reset: () => write(null, () => resetMutation()),
+    replace: (next) => write(next, () => replaceMutation({ preferences: next })),
+  };
+
+  if (!prefs)
+    return (
+      <main className="popup" aria-busy={!stored.error}>
+        <Brand />
+        {stored.error && <p className="fine error-text">{describe(stored.error)}</p>}
+      </main>
+    );
   return (
     <main className="popup">
-      <header>
-        <div className="brand">
-          <Glyph />
-          <span>Signal</span>
-        </div>
+      <Brand>
         {view === "home" ? (
-          <Switch checked={prefs.enabled} label="Signal on or off" onChange={(enabled) => save({ ...prefs, enabled })} />
+          <Switch checked={prefs.enabled} label="Signal on or off" onChange={(enabled) => changes.save({ ...prefs, enabled })} />
         ) : (
           <button type="button" className="link" onClick={() => setView("home")}>
             Done
           </button>
         )}
-      </header>
-      {view === "home" ? <Home prefs={prefs} save={save} tab={tab} access={access} status={status} refresh={refresh} openSettings={() => setView("settings")} /> : <Settings prefs={prefs} save={save} />}
+      </Brand>
+      {error && (
+        <p className="fine error-text" role="alert">
+          Not saved: {error}
+        </p>
+      )}
+      {view === "home" ? (
+        <Home prefs={prefs} save={changes.save} tab={tab} access={access} status={status} refresh={refresh} openSettings={() => setView("settings")} />
+      ) : (
+        <Settings prefs={prefs} changes={changes} who={who} signOut={signOut} />
+      )}
     </main>
   );
 }
@@ -188,6 +341,13 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
             </button>
           </>
         )}
+        {status && (status.account !== "signed-in" || status.unrecorded > 0) && (
+          <p className="fine error-text">
+            {status.account === "signed-in"
+              ? `${status.unrecorded} piece${status.unrecorded === 1 ? "" : "s"} of feedback on this page could not be saved.`
+              : "This page is using the default settings: it could not reach your account when it loaded. Reload the page to try again."}
+          </p>
+        )}
         {tab && <Reader tab={tab} reading={status?.reading === true} />}
       </section>
 
@@ -251,13 +411,14 @@ function Home(p: { prefs: Preferences; save: (p: Preferences) => void; tab: Acti
         <button type="button" className="link" onClick={p.openSettings}>
           Settings
         </button>
-        <span className="fine">Runs on this device. Nothing is sent anywhere.</span>
+        <span className="fine">Pages are read on this device only.</span>
       </footer>
     </>
   );
 }
 
-function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) => void }) {
+function Settings({ prefs, changes, who, signOut }: { prefs: Preferences; changes: Changes; who: string; signOut: () => Promise<void> }) {
+  const { save } = changes;
   const [sites, setSites] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
@@ -274,7 +435,7 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
   };
   const upload = async (f: File) => {
     try {
-      save(importPreferences(await f.text()));
+      await changes.replace(importPreferences(await f.text()));
       setMessage("Settings imported.");
     } catch (e) {
       setMessage((e as Error).message);
@@ -306,7 +467,7 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
               <li key={`${c.itemKey}:${c.verdict}`}>
                 <span className="excerpt">{c.excerpt}</span>
                 <span className="reason">{VERDICT_TEXT[c.verdict]} · {c.site}</span>
-                <button type="button" className="link" onClick={() => save(undoCorrection(prefs, c.itemKey))}>
+                <button type="button" className="link" onClick={() => void changes.undo(c.itemKey)}>
                   Undo
                 </button>
               </li>
@@ -355,27 +516,43 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
         )}
       </section>
 
+      {inExtension() && (
+        <section className="card">
+          <h2>Sites</h2>
+          {sites.length === 0 ? <p className="fine">Signal has no access to any site.</p> : null}
+          <ul className="plain">
+            {sites.map((s) => (
+              <li key={s}>
+                <span className="excerpt">{s.replace(/\/\*$/, "")}</span>
+                <span className="reason">{prefs.sites[new URL(s.replace(/\*$/, "")).host]?.enabled === false ? "Turned off" : "Allowed"}</span>
+                <button type="button" className="link" onClick={() => void removeSiteAccess([s]).then(() => allowedOrigins().then(setSites))}>
+                  Remove access
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="card">
-        <h2>Sites</h2>
-        {sites.length === 0 ? <p className="fine">Signal has no access to any site.</p> : null}
-        <ul className="plain">
-          {sites.map((s) => (
-            <li key={s}>
-              <span className="excerpt">{s.replace(/\/\*$/, "")}</span>
-              <span className="reason">{prefs.sites[new URL(s.replace(/\*$/, "")).host]?.enabled === false ? "Turned off" : "Allowed"}</span>
-              <button type="button" className="link" onClick={() => void removeSiteAccess([s]).then(() => allowedOrigins().then(setSites))}>
-                Remove access
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="setting">
+          <div>Appearance</div>
+          <ThemeToggle />
+        </div>
       </section>
 
       <section className="card">
         <h2>Your data</h2>
         <p className="fine">
-          Signal reads the text of posts and comments on the sites you allow, inside the page, with code that ships in the extension. It sends nothing anywhere: no account, no analytics, no
-          AI service. These settings and corrections are stored in this browser's extension storage and nowhere else.
+          Signal reads the text of posts and comments on the sites you allow, inside the page, with code that ships in the extension. Page content is never sent anywhere: no analytics, no AI
+          service. Your settings and feedback (each with the first 80 characters of the item, so you can recognise it here) are kept in your account on this Signal instance, and only
+          you can read them.
+        </p>
+        <p className="fine">
+          Signed in as <strong>{who}</strong>.{" "}
+          <button type="button" className="link" onClick={() => void signOut()}>
+            Sign out
+          </button>
         </p>
         <p className="fine">Ad and tracker lists: EasyList and EasyPrivacy, by The EasyList authors (easylist.to), used under CC BY-SA 3.0 / GPL-3.0. Built into the extension; updated with each Signal release.</p>
         <div className="actions">
@@ -391,7 +568,7 @@ function Settings({ prefs, save }: { prefs: Preferences; save: (p: Preferences) 
             className="quiet danger"
             onClick={() => {
               if (!confirmReset) return setConfirmReset(true);
-              void resetPreferences().then(() => loadPreferences().then(save));
+              void changes.reset();
               setConfirmReset(false);
               setMessage("Everything is back to the defaults.");
             }}

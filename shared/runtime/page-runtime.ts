@@ -20,7 +20,7 @@ import { adapterFor } from "../adapters/index.ts";
 import { AD_SEEN, SEEN, type FoundUnit, type PlatformAdapter } from "../adapters/types.ts";
 import { applyCorrection, siteState } from "../settings/preferences.ts";
 import type { CorrectionVerdict, Preferences } from "../settings/schema.ts";
-import { loadPreferences, onPreferencesChanged, updatePreferences } from "../settings/store.ts";
+import type { Account, CorrectionReport, PreferenceStore } from "../settings/store.ts";
 import { Transformer, type RestoreListItem } from "../transform/transformer.ts";
 import { createMark } from "./mark.ts";
 import { createSummary } from "./summary.ts";
@@ -56,6 +56,10 @@ export interface PageStatus {
   /** What Signal changed on this page, most recent first. */
   changes: RestoreListItem[];
   engine: string;
+  /** Whether these are the person's own preferences (signed in to the extension) or the defaults, and why. */
+  account: Account;
+  /** Feedback given on this page that could not be recorded (nobody signed in, or the instance did not answer). */
+  unrecorded: number;
   /** Mean assessment time on this page, microseconds. */
   meanMicros: number;
   /** Work done: scans, units taken in, assessments, cache hits. */
@@ -64,6 +68,10 @@ export interface PageStatus {
 
 export class PageRuntime {
   private prefs!: Preferences;
+  private account: Account = "unreachable";
+  private unrecorded = 0;
+  /** Reads of the preferences started, so only the latest one applies. */
+  private reads = 0;
   private engine: AnalysisEngine;
   private sessions = new Map<string, AnalysisSession>();
   private tracked = new Map<string, Tracked>();
@@ -82,13 +90,14 @@ export class PageRuntime {
   private adKeys = new Map<string, HTMLElement>();
   private summary = createSummary({ showAll: (on) => this.showAll(on), undo: () => void this.undo() });
   private summaryFrame = 0;
-  private pendingFeedback: Array<{ key: string; verdict: CorrectionVerdict; rules: string[]; excerpt: string }> = [];
+  private pendingFeedback: CorrectionReport[] = [];
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
   /** Scans run, units taken in, assessments made: for the tests that check nothing is processed twice. */
   readonly stats = { scans: 0, taken: 0, assessed: 0, cacheHits: 0 };
 
   constructor(
     private readonly adapter: PlatformAdapter,
+    private readonly store: PreferenceStore,
     private readonly doc: Document = document,
   ) {
     this.engine = heuristicEngine();
@@ -99,15 +108,21 @@ export class PageRuntime {
   }
 
   /** For a page script: the runtime for this page's platform, or null when Signal does not support it. */
-  static forLocation(): PageRuntime | null {
+  static forLocation(store: PreferenceStore): PageRuntime | null {
     const adapter = adapterFor(new URL(location.href));
-    return adapter ? new PageRuntime(adapter) : null;
+    return adapter ? new PageRuntime(adapter, store) : null;
   }
 
   async start(): Promise<void> {
-    this.prefs = await loadPreferences();
+    const loaded = await this.store.load();
+    this.prefs = loaded.prefs;
+    this.account = loaded.account;
     this.setEngine();
-    onPreferencesChanged((prefs) => this.onPreferences(prefs));
+    // A page script cannot hold a live query: it reads again when the popup says something changed, and when the
+    // person comes back to the tab (a change made elsewhere: another tab, another device, Settings).
+    this.doc.addEventListener("visibilitychange", () => {
+      if (this.doc.visibilityState === "visible") void this.refreshPreferences();
+    });
     this.transformer.installStyle();
     this.visibility = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) this.near.add(e.target);
@@ -143,9 +158,26 @@ export class PageRuntime {
       showingAll: this.transformer.showingEverything,
       changes: this.transformer.list(40),
       engine: `${this.engine.id}@${this.engine.version}`,
+      account: this.account,
+      unrecorded: this.unrecorded,
       meanMicros: this.timing.count ? Math.round((this.timing.total / this.timing.count) * 1000) : 0,
       work: { ...this.stats },
     };
+  }
+
+  /** Reads the person's preferences from the instance again and applies any change. */
+  async refreshPreferences(): Promise<void> {
+    const n = ++this.reads;
+    const loaded = await this.store.load();
+    // Reads can overlap (after feedback, on a message from the popup, on coming back to the tab): only the one
+    // started last may apply, or an older answer could undo a newer change.
+    if (n !== this.reads) return;
+    this.account = loaded.account;
+    // An instance that did not answer is not a reason to drop the preferences this page already has.
+    if (loaded.account === "unreachable") return;
+    // Nothing changed: leave the page alone (a re-render would also disturb what the person is doing on it).
+    if (JSON.stringify(loaded.prefs) === JSON.stringify(this.prefs)) return;
+    this.onPreferences(loaded.prefs);
   }
 
   /** Shows one item Signal hid, and scrolls to it (from the popup's list). */
@@ -379,29 +411,57 @@ export class PageRuntime {
     return (t?.assessment?.findings ?? []).filter((f) => !f.rule.startsWith("value.")).map((f) => f.rule);
   }
 
-  private async correct(t: Tracked, verdict: "useful" | "wrongly-filtered" | "correctly-filtered"): Promise<void> {
-    if (verdict !== "correctly-filtered") this.transformer.reveal(t.key);
-    await updatePreferences((prefs) => applyCorrection(prefs, { itemKey: t.key, verdict, rules: this.rulesOf(t), site: location.host, excerpt: t.unit.item.text.slice(0, 80) }).prefs);
+  private report(t: Tracked, verdict: CorrectionVerdict): CorrectionReport {
+    return { itemKey: t.key, verdict, rules: this.rulesOf(t), site: location.host, excerpt: t.unit.item.text.slice(0, 80) };
   }
 
-  /** Restores are recorded locally (Settings shows them); they change nothing by themselves. Batched writes. */
+  /**
+   * Feedback takes effect on this page at once (the same rule the instance applies), and is then recorded on the
+   * instance, whose answer is what the page keeps. If it cannot be recorded, the page says so in its status.
+   */
+  private async correct(t: Tracked, verdict: "useful" | "wrongly-filtered" | "correctly-filtered"): Promise<void> {
+    if (verdict !== "correctly-filtered") this.transformer.reveal(t.key);
+    const report = this.report(t, verdict);
+    this.onPreferences(applyCorrection(this.prefs, { ...report, at: Date.now() }).prefs);
+    await this.send([report]);
+  }
+
+  /** Restores are recorded too (Settings shows them); they change nothing by themselves. Batched. */
   private recordRestores(keys: string[], _how: string): void {
     for (const key of keys) {
       const t = this.tracked.get(key);
       if (!t) continue; // ads: nothing to learn from
-      this.pendingFeedback.push({ key, verdict: "restored", rules: this.rulesOf(t), excerpt: t.unit.item.text.slice(0, 80) });
+      this.pendingFeedback.push(this.report(t, "restored"));
     }
     if (this.feedbackTimer || !this.pendingFeedback.length) return;
     this.feedbackTimer = setTimeout(() => {
       this.feedbackTimer = null;
-      const batch = this.pendingFeedback.splice(0);
-      void updatePreferences((prefs) => batch.reduce((p, f) => applyCorrection(p, { itemKey: f.key, verdict: f.verdict, rules: f.rules, site: location.host, excerpt: f.excerpt }).prefs, prefs));
+      void this.send(this.pendingFeedback.splice(0));
     }, 1000);
+  }
+
+  private async send(items: CorrectionReport[]): Promise<void> {
+    if (!items.length) return;
+    try {
+      await this.store.record(items);
+      this.account = "signed-in";
+      await this.refreshPreferences();
+    } catch (error) {
+      this.account = this.store.accountOf(error);
+      this.unrecorded += items.length;
+    }
   }
 
   private async allowAuthor(t: Tracked): Promise<void> {
     const entry = `${t.unit.item.platform}:${t.unit.item.author}`;
-    await updatePreferences((prefs) => (prefs.allowAuthors.includes(entry) ? prefs : { ...prefs, allowAuthors: [...prefs.allowAuthors, entry] }));
+    if (!this.prefs.allowAuthors.includes(entry)) this.onPreferences({ ...this.prefs, allowAuthors: [...this.prefs.allowAuthors, entry] });
+    try {
+      this.onPreferences(await this.store.allowAuthor(entry));
+      this.account = "signed-in";
+    } catch (error) {
+      this.account = this.store.accountOf(error);
+      this.unrecorded += 1;
+    }
   }
 
   // ── The summary line ───────────────────────────────────────────────────────

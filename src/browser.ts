@@ -1,4 +1,8 @@
-/** The popup's view of the browser: the active tab, its page script, and site access. */
+/**
+ * The popup's view of the browser: the active tab, its page script, and site access. The same app also runs as a web
+ * page (`feltkit dev`, a deployed instance), where there is no tab to clean: there every function here answers
+ * "nothing", and the app shows settings and feedback only.
+ */
 import { pageAccess } from "@feltdb/feltkit/extension";
 import { adapterFor, SUPPORTED_ORIGINS } from "../shared/adapters/index.ts";
 import type { PageStatus } from "../shared/runtime/page-runtime.ts";
@@ -13,6 +17,8 @@ interface TabsChrome {
   scripting: { executeScript(x: { target: { tabId: number }; files: string[] }): Promise<unknown> };
 }
 const chrome = (): TabsChrome => (globalThis as unknown as { chrome: TabsChrome }).chrome;
+/** Whether this is the extension's own page (popup), not the web app. */
+export const inExtension = (): boolean => Boolean((globalThis as { chrome?: Partial<TabsChrome> }).chrome?.tabs?.query);
 
 export interface ActiveTab {
   id: number;
@@ -22,6 +28,7 @@ export interface ActiveTab {
 }
 
 export async function activeTab(): Promise<ActiveTab | null> {
+  if (!inExtension()) return null;
   // The window the person was last in: the toolbar popup's own window, and the right one if the popup is opened as a window.
   const [tab] = await chrome().tabs.query({ active: true, lastFocusedWindow: true });
   if (tab?.id === undefined || !tab.url || !/^https?:/.test(tab.url)) return null;
@@ -44,6 +51,11 @@ export async function revealInPage(tab: ActiveTab, key: string): Promise<void> {
 
 export async function showAllInPage(tab: ActiveTab, on: boolean): Promise<void> {
   await chrome().tabs.sendMessage(tab.id, { type: "signal.showAll", on }).catch(() => undefined);
+}
+
+/** Tells the tab's page script to read the person's preferences again (they were just changed here). */
+export async function notifyPreferencesChanged(tab: ActiveTab | null): Promise<void> {
+  if (tab) await chrome().tabs.sendMessage(tab.id, { type: "signal.preferencesChanged" }).catch(() => undefined);
 }
 
 export async function undoInPage(tab: ActiveTab): Promise<void> {
@@ -75,7 +87,7 @@ export const reloadTab = (tab: ActiveTab): Promise<void> => chrome().tabs.reload
 
 /** Whether the person has allowed Signal on every supported site. */
 export async function allowedOrigins(): Promise<string[]> {
-  return pageAccess.list();
+  return inExtension() ? pageAccess.list() : [];
 }
 
 export async function hasAccess(url: URL): Promise<boolean> {

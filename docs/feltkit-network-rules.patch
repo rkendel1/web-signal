@@ -1,0 +1,195 @@
+diff --git a/packages/sdk/src/cli/main.ts b/packages/sdk/src/cli/main.ts
+index 754a4a4..593d76d 100644
+--- a/packages/sdk/src/cli/main.ts
++++ b/packages/sdk/src/cli/main.ts
+@@ -650,7 +650,8 @@ export async function main(argv = process.argv.slice(2), deps: MainDeps = {}): P
+     line(helpFor(command, positional[0]));
+     return 0;
+   }
+-  if (command === "--version" || command === "version" || flags.version) {
++  // A bare --version prints the SDK version; with a value (target:browser-extension --version 1.2.3) it is the command's option.
++  if (command === "--version" || command === "version" || flags.version === true) {
+     line(SDK_VERSION);
+     return 0;
+   }
+@@ -1060,6 +1061,7 @@ export async function main(argv = process.argv.slice(2), deps: MainDeps = {}): P
+       line(`  ${c.bold("Sign-in")}    ${built.identity.redirectUrl}  ${c.dim("(the redirect a provider sign-in started here returns to; apps trust this ID from extension/identity.json, or list it in auth.extensions)")}`);
+       line(`  ${c.bold("Instance")}   ${built.instance ? `${built.instance} (the host permission, granted at install)` : "asked on first run; the browser grants access to that one address only"}`);
+       line(`  ${c.bold("Page script")} ${built.pageScript ? `${built.pageScript} → page.js, on the sites the person allows (none until then)` : c.dim("none: nothing runs in web pages (add extension/page.ts for one)")}`);
++      if (built.networkRules.length) line(`  ${c.bold("Network rules")} ${built.networkRules.map((n: string) => `extension/rules/${n}.json`).join(", ")} → declarativeNetRequest, applied by the browser`);
+       line(`  ${c.bold("Application")} ${built.application}: an instance serving another application is refused`);
+       for (const warning of built.warnings) line(`  ${c.yellow("warn")} ${warning}`);
+       line(c.dim(`\nTry it: chrome://extensions → Developer mode → Load unpacked → ${shown(built.dir)}`));
+diff --git a/packages/sdk/src/extension/build.ts b/packages/sdk/src/extension/build.ts
+index d30e474..ca0bf84 100644
+--- a/packages/sdk/src/extension/build.ts
++++ b/packages/sdk/src/extension/build.ts
+@@ -71,6 +71,8 @@ export interface ExtensionBuildResult {
+   warnings: string[];
+   /** The project's page script (relative path), or null: nothing runs in web pages. */
+   pageScript: string | null;
++  /** The network rulesets (extension/rules/<name>.json), by name. */
++  networkRules: string[];
+   /** The stable identity: the ID, the OAuth redirect URL it gives, and whether this build wrote it. */
+   identity: Pick<ResolvedIdentity, "id" | "source" | "written"> & { redirectUrl: string };
+ }
+@@ -84,6 +86,20 @@ const PAGE_MODULE = "@feltdb/feltkit/extension";
+ /** Where a project keeps its page script, in the order looked for. */
+ export const PAGE_SCRIPT_CANDIDATES = ["extension/page.ts", "extension/page.tsx", "extension/page.js", "extension/page.mjs"];
+ 
++/**
++ * Network rules: each `extension/rules/<name>.json` is a declarativeNetRequest static ruleset (an array of rules),
++ * copied to `rules/<name>.json` and enabled at install. Chrome applies them itself; no code runs for them. A project
++ * without the folder asks for no network permission.
++ */
++export const NETWORK_RULES_DIR = "extension/rules";
++
++/** The project's network rulesets, by name, sorted. */
++export function findNetworkRules(projectDir: string): string[] {
++  const dir = join(projectDir, NETWORK_RULES_DIR);
++  if (!existsSync(dir)) return [];
++  return readdirSync(dir).filter((f) => /^[a-z0-9][a-z0-9_-]*\.json$/.test(f)).map((f) => f.slice(0, -5)).sort();
++}
++
+ /** The project's page script, if it has one. */
+ export function findPageScript(projectDir: string): string | null {
+   return PAGE_SCRIPT_CANDIDATES.find((file) => existsSync(join(projectDir, file))) ?? null;
+@@ -170,6 +186,7 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+   const hasProviders = Boolean(providers && (providers.google || providers.github || providers.oidc?.length));
+ 
+   const pageScript = findPageScript(projectDir);
++  const networkRules = findNetworkRules(projectDir);
+   const outDir = resolve(projectDir, options.outDir ?? join("dist", "extension"));
+   if (outDir === projectDir || projectDir.startsWith(outDir + sep)) throw new FeltKitError("INVALID_ARGUMENT", `--out ${outDir} would replace the project itself.`);
+   const config = { application, title: displayName, instance };
+@@ -221,7 +238,11 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+     `:root{color-scheme:light dark}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:Canvas;color:CanvasText}.options{max-width:460px;margin:32px auto;padding:0 20px}.options h1{font-size:20px;margin:0 0 8px}.options button{margin:8px 8px 0 0;padding:8px 14px;border:1px solid GrayText;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}.options button:focus-visible{outline:2px solid Highlight;outline-offset:2px}\n`,
+   );
+ 
+-  // 3. Icons and the manifest.
++  // 3. Network rulesets, icons and the manifest.
++  if (networkRules.length) {
++    mkdirSync(join(outDir, "rules"), { recursive: true });
++    for (const name of networkRules) writeFileSync(join(outDir, "rules", `${name}.json`), readFileSync(join(projectDir, NETWORK_RULES_DIR, `${name}.json`)));
++  }
+   mkdirSync(join(outDir, "icons"), { recursive: true });
+   writeFileSync(join(outDir, "icons", "icon.png"), icon.bytes);
+   const iconPaths = { 16: "icons/icon.png", 32: "icons/icon.png", 48: "icons/icon.png", 128: "icons/icon.png" };
+@@ -241,7 +262,9 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+     options_ui: { page: "options.html", open_in_tab: true },
+     // The key makes the ID stable: the same on every machine and every build (extension/identity.json).
+     key: identity.key,
+-    permissions: ["storage", ...(surface === "sidepanel" ? ["sidePanel"] : []), ...(hasProviders ? ["identity"] : []), ...(pageScript ? ["scripting", "activeTab"] : [])],
++    permissions: ["storage", ...(surface === "sidepanel" ? ["sidePanel"] : []), ...(hasProviders ? ["identity"] : []), ...(pageScript ? ["scripting", "activeTab"] : []), ...(networkRules.length ? ["declarativeNetRequest"] : [])],
++    // Network rules block or allow requests by pattern, inside the browser: they need no host access and read nothing.
++    ...(networkRules.length ? { declarative_net_request: { rule_resources: networkRules.map((id) => ({ id, enabled: true, path: `rules/${id}.json` })) } } : {}),
+     // One instance, granted at install (--instance), or one origin the person grants at connect time. A page script
+     // adds the sites the person allows, one by one or all at once: optional, never granted at install.
+     ...(instance ? { host_permissions: [originPattern(instance)] } : {}),
+@@ -291,6 +314,7 @@ export async function buildBrowserExtension(options: ExtensionBuildOptions): Pro
+     icon: icon.source,
+     warnings: check.warnings,
+     pageScript,
++    networkRules,
+     identity: { id: identity.id, source: identity.source, written: identity.written, redirectUrl: redirectUrl(identity.id) },
+   };
+ }
+diff --git a/packages/sdk/src/extension/validate.ts b/packages/sdk/src/extension/validate.ts
+index 75d304e..c5c2f8e 100644
+--- a/packages/sdk/src/extension/validate.ts
++++ b/packages/sdk/src/extension/validate.ts
+@@ -87,6 +87,42 @@ export function validateExtension(dir: string): ExtensionValidation {
+   // A page script (page.js) is registered at run time on the sites the person allows: it needs "scripting", and
+   // those sites must stay optional (the host-permission rule above refuses required access to every site).
+   if (existsSync(join(dir, "page.js"))) need(permissions.includes("scripting"), 'page.js is a page script: it needs the "scripting" permission to be registered on allowed sites.');
++  // Network rulesets: well-formed, within the rule counts Chrome guarantees every extension.
++  const rulesets: unknown[] = Array.isArray(manifest.declarative_net_request?.rule_resources) ? manifest.declarative_net_request.rule_resources : [];
++  if (rulesets.length) need(permissions.includes("declarativeNetRequest") || permissions.includes("declarativeNetRequestWithHostAccess"), 'declarative_net_request needs the "declarativeNetRequest" permission.');
++  let staticRules = 0;
++  let regexRules = 0;
++  for (const resource of rulesets as Array<Record<string, unknown>>) {
++    const path = typeof resource?.path === "string" ? join(dir, ...resource.path.split("/")) : null;
++    if (!path || typeof resource.id !== "string" || !existsSync(path)) {
++      problems.push(`declarative_net_request names a ruleset that is not in the package (${JSON.stringify(resource)}).`);
++      continue;
++    }
++    let rules: unknown;
++    try {
++      rules = JSON.parse(readFileSync(path, "utf8"));
++    } catch (error) {
++      problems.push(`${resource.path} is not valid JSON: ${(error as Error).message}`);
++      continue;
++    }
++    if (!Array.isArray(rules)) {
++      problems.push(`${resource.path} must be an array of rules.`);
++      continue;
++    }
++    const ids = new Set<number>();
++    for (const rule of rules as Array<Record<string, any>>) {
++      const id = rule?.id;
++      if (!Number.isInteger(id) || id < 1 || ids.has(id)) problems.push(`${resource.path}: every rule needs a unique positive integer id (${JSON.stringify(id)}).`);
++      ids.add(id);
++      if (!["block", "allow", "allowAllRequests", "upgradeScheme", "redirect", "modifyHeaders"].includes(rule?.action?.type)) problems.push(`${resource.path}: rule ${id} has no valid action.type.`);
++      if (!rule?.condition || typeof rule.condition !== "object") problems.push(`${resource.path}: rule ${id} has no condition.`);
++      if (rule?.condition?.regexFilter) regexRules++;
++    }
++    if (resource.enabled !== false) staticRules += rules.length;
++  }
++  // chrome.declarativeNetRequest.GUARANTEED_MINIMUM_STATIC_RULES and MAX_NUMBER_OF_REGEX_RULES.
++  if (staticRules > 30000) problems.push(`the enabled network rulesets hold ${staticRules} rules; Chrome guarantees 30000.`);
++  if (regexRules > 1000) problems.push(`the network rulesets hold ${regexRules} regex rules; Chrome allows 1000.`);
+   if (Array.isArray(manifest.content_scripts) && manifest.content_scripts.length) warnings.push("content_scripts run inside web pages; this extension needs none, and any storage it holds is readable by them unless locked to trusted contexts.");
+ 
+   // Every file the manifest names exists; icons are PNG.
+diff --git a/packages/sdk/test/extension-target.test.ts b/packages/sdk/test/extension-target.test.ts
+index 34a34ee..2a2d721 100644
+--- a/packages/sdk/test/extension-target.test.ts
++++ b/packages/sdk/test/extension-target.test.ts
+@@ -639,6 +639,11 @@ test("feltkit target:browser-extension: builds, says what it made and how to loa
+   assert.deepEqual([report.application, report.name, report.version, report.surface, report.instance, report.zip], ["tasks", "Tasks", "0.1.0", "sidepanel", null, null]);
+   assert.ok(report.files.includes("manifest.json"));
+ 
++  // --version with a value is the extension's version, not a request for FeltKit's own version.
++  const versioned = await cli("target:browser-extension", "--cwd", TASKS, "--out", join(scratch, "cli-version", "extension"), "--no-zip", "--json", "--version", "2.5.0");
++  assert.equal(versioned.code, 0, versioned.out);
++  assert.equal(JSON.parse(versioned.out).version, "2.5.0");
++
+   // Errors are thrown to the process entry point, which prints them and exits 1.
+   await assert.rejects(cli("target:browser-extension", "--cwd", TASKS, "--surface", "overlay"), /Unknown surface "overlay"/);
+ });
+@@ -824,3 +829,35 @@ test("build: extension/page.ts becomes page.js, run only on sites the person all
+   assert.deepEqual(unbaked.manifest.optional_host_permissions, ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*", "http://*/*"]);
+   assert.equal(unbaked.manifest.host_permissions, undefined);
+ });
++
++// ── Network rulesets ─────────────────────────────────────────────────────────────────────────
++
++test("build: extension/rules/*.json become declarativeNetRequest static rulesets; malformed or oversized ones are refused", async () => {
++  const project = `${TASKS}-rules`;
++  cpSync(TASKS, project, { recursive: true });
++  after(() => rmSync(project, { recursive: true, force: true }));
++  mkdirSync(join(project, "extension", "rules"), { recursive: true });
++  const ads = [{ id: 1, priority: 1, action: { type: "block" }, condition: { requestDomains: ["ads.example"], resourceTypes: ["script", "image"] } }];
++  writeFileSync(join(project, "extension", "rules", "ads.json"), JSON.stringify(ads));
++  writeFileSync(join(project, "extension", "rules", "README.md"), "not a ruleset");
++  const out = join(scratch, "tasks-rules", "extension");
++  const result = await buildBrowserExtension({ projectDir: project, outDir: out, zip: false });
++  assert.deepEqual(result.networkRules, ["ads"]);
++  assert.deepEqual(result.manifest.declarative_net_request, { rule_resources: [{ id: "ads", enabled: true, path: "rules/ads.json" }] });
++  assert.ok(result.manifest.permissions.includes("declarativeNetRequest"));
++  assert.equal(result.manifest.host_permissions, undefined, "blocking needs no host access");
++  assert.ok(!result.manifest.optional_host_permissions.includes("<all_urls>"), "and asks for none");
++  assert.deepEqual(JSON.parse(readFileSync(join(out, "rules", "ads.json"), "utf8")), ads);
++  assert.equal(validateExtension(out).ok, true, validateExtension(out).problems.join("; "));
++  // Without the folder: no network permission at all.
++  const plain = await buildBrowserExtension({ projectDir: TASKS, outDir: join(scratch, "tasks-no-rules", "extension"), zip: false });
++  assert.ok(!plain.manifest.permissions.includes("declarativeNetRequest"));
++  assert.equal(plain.manifest.declarative_net_request, undefined);
++  // The validator: duplicate ids, a missing action, too many rules.
++  writeFileSync(join(out, "rules", "ads.json"), JSON.stringify([{ id: 1, action: { type: "block" }, condition: {} }, { id: 1, condition: {} }]));
++  const bad = validateExtension(out).problems.join("\n");
++  assert.match(bad, /unique positive integer id/);
++  assert.match(bad, /no valid action\.type/);
++  writeFileSync(join(out, "rules", "ads.json"), JSON.stringify(Array.from({ length: 30001 }, (_, i) => ({ id: i + 1, action: { type: "block" }, condition: { urlFilter: `x${i}` } }))));
++  assert.match(validateExtension(out).problems.join("\n"), /hold 30001 rules; Chrome guarantees 30000/);
++});

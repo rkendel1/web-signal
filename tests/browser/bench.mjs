@@ -3,12 +3,15 @@
  * scroll), with and without Signal. Measures main-thread long tasks (> 50 ms, what makes a page feel janky), the time
  * until every comment is analyzed, and Signal's own mean time per assessment.
  *
+ * The extension is built against a running instance and left signed out: the page script then cleans with the
+ * defaults, which is what is measured (reading a person's preferences is one call when the page starts).
+ *
  *   node tests/browser/bench.mjs [out.json]
  */
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium, preparedExtension, rmrf, sleep } from "./harness.mjs";
+import { chromium, preparedExtension, rmrf, sleep, startInstance } from "./harness.mjs";
 import { thread, youtubeThreads } from "./fixtures.mjs";
 
 const N = 1500;
@@ -33,8 +36,11 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><title>Bench - Yo
   setTimeout(tick, 100);
 </script></body></html>`;
 
+const instance = await startInstance();
+const build = instance.build();
+
 async function run(withExtension) {
-  const ext = withExtension ? preparedExtension() : null;
+  const ext = withExtension ? preparedExtension(build) : null;
   const profile = mkdtempSync(join(tmpdir(), "signal-bench-"));
   const context = await chromium.launchPersistentContext(profile, { channel: "chromium", headless: true, args: ext ? [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] : [] });
   await context.route("**/*", (r) => (r.request().url().startsWith("chrome-extension:") ? r.continue() : r.request().url().startsWith("https://www.youtube.com/watch") ? r.fulfill({ contentType: "text/html", body: page }) : r.abort()));
@@ -89,3 +95,5 @@ const summary = (w) => {
 const report = { date: new Date().toISOString(), chromium: "headless (Playwright channel chromium)", comments: N, batch: BATCH, medianOf3: { without: summary(false), with: summary(true) }, runs: results };
 console.log(JSON.stringify(report.medianOf3, null, 2));
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(report, null, 2));
+rmrf(build);
+await instance.stop();

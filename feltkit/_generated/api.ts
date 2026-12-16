@@ -2,6 +2,8 @@
 /* eslint-disable */
 import { createApi } from "@feltdb/feltkit/client";
 import type * as app_module from "../app.js";
+import type * as corrections_module from "../corrections.js";
+import type * as preferences_module from "../preferences.js";
 
 /** Typed references to every query and mutation. Type-only imports: no backend code reaches the browser. */
-export const api = createApi<{ "app": typeof app_module }>();
+export const api = createApi<{ "app": typeof app_module; "corrections": typeof corrections_module; "preferences": typeof preferences_module }>();

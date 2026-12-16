@@ -1,50 +1,53 @@
 /**
- * Preferences in the extension's own storage (chrome.storage.local): on this device, isolated from every website,
- * never synced. The popup and the page script both read and write here; a change in one reaches the other through
- * storage.onChanged.
+ * A person's preferences, as the page script reaches them: through the application's capabilities on its FeltDB
+ * instance (feltkit/preferences.ts, feltkit/corrections.ts), called as the person signed in to the extension. The
+ * popup does not use this: it uses the FeltKit client and live queries directly.
+ *
+ * The caller of a capability is passed in (in the page script, `invoke` from @feltdb/feltkit/extension), so this file
+ * has no browser or FeltKit dependency and the rules about what the page does when the instance cannot answer live in
+ * one place.
  */
 import { normalizePreferences } from "./preferences.ts";
-import type { Preferences } from "./schema.ts";
+import { DEFAULT_PREFERENCES, type CorrectionVerdict, type Preferences } from "./schema.ts";
 
-export const PREFERENCES_KEY = "signal.preferences";
+export type Call = (capability: string, input?: Record<string, unknown>) => Promise<unknown>;
 
-interface StorageArea {
-  get(keys: string[]): Promise<Record<string, unknown>>;
-  set(items: Record<string, unknown>): Promise<void>;
-  remove(keys: string[]): Promise<void>;
-}
-interface StorageChrome {
-  storage: { local: StorageArea; onChanged: { addListener(l: (changes: Record<string, { newValue?: unknown }>, area: string) => void): void } };
-}
+/** Whether the page has the person's own preferences: signed in, nobody signed in, or the instance did not answer. */
+export type Account = "signed-in" | "signed-out" | "unreachable";
 
-const chromeApi = (): StorageChrome => {
-  const c = (globalThis as { chrome?: StorageChrome }).chrome;
-  if (!c?.storage?.local) throw new Error("Signal's storage is only available inside the extension.");
-  return c;
-};
-
-export async function loadPreferences(): Promise<Preferences> {
-  const stored = await chromeApi().storage.local.get([PREFERENCES_KEY]);
-  return normalizePreferences(stored[PREFERENCES_KEY]);
+export interface CorrectionReport {
+  itemKey: string;
+  verdict: CorrectionVerdict;
+  rules: string[];
+  site: string;
+  excerpt: string;
 }
 
-export async function savePreferences(prefs: Preferences): Promise<void> {
-  await chromeApi().storage.local.set({ [PREFERENCES_KEY]: normalizePreferences(prefs) });
+const accountOf = (error: unknown): Account => ((error as { code?: string } | null)?.code === "UNAUTHORIZED" ? "signed-out" : "unreachable");
+
+export function preferenceStore(call: Call) {
+  return {
+    /**
+     * The person's preferences. When nobody is signed in to the extension, or the instance does not answer, the
+     * defaults, with the reason: the page is still cleaned, with nothing of the person's own.
+     */
+    async load(): Promise<{ prefs: Preferences; account: Account }> {
+      try {
+        return { prefs: normalizePreferences(await call("preferences.get")), account: "signed-in" };
+      } catch (error) {
+        return { prefs: DEFAULT_PREFERENCES, account: accountOf(error) };
+      }
+    },
+    /** Records feedback. Returns the rules it switched off; throws when it could not be recorded. */
+    async record(items: CorrectionReport[]): Promise<string[]> {
+      const reply = (await call("corrections.record", { items: items.map((i) => ({ ...i, excerpt: i.excerpt.slice(0, 80) })) })) as { muted: string[] };
+      return reply.muted;
+    },
+    async allowAuthor(author: string): Promise<Preferences> {
+      return normalizePreferences(await call("authors.allow", { author }));
+    },
+    accountOf,
+  };
 }
 
-/** Read, change, write. The change function gets the freshest stored copy. */
-export async function updatePreferences(change: (prefs: Preferences) => Preferences): Promise<Preferences> {
-  const next = normalizePreferences(change(await loadPreferences()));
-  await savePreferences(next);
-  return next;
-}
-
-export async function resetPreferences(): Promise<void> {
-  await chromeApi().storage.local.remove([PREFERENCES_KEY]);
-}
-
-export function onPreferencesChanged(listener: (prefs: Preferences) => void): void {
-  chromeApi().storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && PREFERENCES_KEY in changes) listener(normalizePreferences(changes[PREFERENCES_KEY]!.newValue));
-  });
-}
+export type PreferenceStore = ReturnType<typeof preferenceStore>;

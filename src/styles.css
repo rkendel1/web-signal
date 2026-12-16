@@ -1,29 +1,19 @@
 :root {
+  /* Light and dark follow the system, or the choice in Settings (data-theme on <html>, src/theme.tsx). */
   color-scheme: light dark;
-  --paper: #fbfaf7;
-  --card: #ffffff;
-  --ink: #1f2a28;
-  --soft: #66736f;
-  --line: #e4e8e4;
-  --accent: #2f6f66;
-  --accent-ink: #ffffff;
-  --accent-soft: #e6f0ed;
-  --danger: #a4452f;
+  --paper: light-dark(#fbfaf7, #151b1a);
+  --card: light-dark(#ffffff, #1c2422);
+  --ink: light-dark(#1f2a28, #e2ebe8);
+  --soft: light-dark(#66736f, #97a6a2);
+  --line: light-dark(#e4e8e4, #2b3633);
+  --accent: light-dark(#2f6f66, #7cc4b8);
+  --accent-ink: light-dark(#ffffff, #10201d);
+  --accent-soft: light-dark(#e6f0ed, #23332f);
+  --danger: light-dark(#a4452f, #e08b75);
   font: 13.5px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #151b1a;
-    --card: #1c2422;
-    --ink: #e2ebe8;
-    --soft: #97a6a2;
-    --line: #2b3633;
-    --accent: #7cc4b8;
-    --accent-ink: #10201d;
-    --accent-soft: #23332f;
-    --danger: #e08b75;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); }
 .popup { width: 352px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px; }
@@ -68,3 +58,11 @@ button.link { border: 0; padding: 2px 4px; color: var(--accent); font-weight: 60
 footer { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
 footer .fine { margin: 0; }
 .settings { display: flex; flex-direction: column; gap: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.theme-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 2px; gap: 2px; }
+.theme-toggle button { border: 0; padding: 3px 6px; color: var(--soft); display: inline-flex; }
+.theme-toggle button.on { background: var(--accent-soft); color: var(--ink); }
+.signin { display: flex; flex-direction: column; gap: 8px; }
+.signin input { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; }
+.signin input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.error-text { color: var(--danger); }

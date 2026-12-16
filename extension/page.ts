@@ -1,11 +1,17 @@
 /**
  * Signal's page script: FeltKit bundles this as page.js. The extension runs it on the sites the person allowed
  * (Reddit, YouTube), where it cleans the page, and injects it into any other tab only when the person asks the popup
- * for a reading view there (activeTab), where it does nothing else. No network, no instance, no model download.
+ * for a reading view there (activeTab), where it does nothing else.
+ *
+ * The page is read and cleaned here, in the page, with code that ships in the extension: page content never leaves the
+ * browser. The person's preferences and feedback live on the application's instance, reached through its capabilities
+ * with `invoke` (the extension's service worker makes the call as the signed-in person; this script holds no session).
  */
+import { invoke } from "@feltdb/feltkit/extension";
 import { extractArticle } from "../shared/reader/content.ts";
 import { ReaderView } from "../shared/reader/view.ts";
 import { PageRuntime, type PageStatus } from "../shared/runtime/page-runtime.ts";
+import { preferenceStore } from "../shared/settings/store.ts";
 
 interface RuntimeChrome {
   runtime: { onMessage: { addListener(l: (message: unknown, sender: unknown, respond: (reply: unknown) => void) => boolean | void): void } };
@@ -21,7 +27,7 @@ export interface ReaderReply {
 const g = globalThis as { __signalRuntime?: PageRuntime | null };
 // The extension may inject this into an already-open tab and also register it for the next load: start once.
 if (g.__signalRuntime === undefined) {
-  const runtime = (g.__signalRuntime = PageRuntime.forLocation());
+  const runtime = (g.__signalRuntime = PageRuntime.forLocation(preferenceStore((capability, input) => invoke(capability, input))));
   const reader = new ReaderView();
   if (runtime) void runtime.start();
 
@@ -50,6 +56,7 @@ if (g.__signalRuntime === undefined) {
     else if (m?.type === "signal.reveal" && typeof m.key === "string") respond(runtime.reveal(m.key));
     else if (m?.type === "signal.showAll") respond(runtime.showAll(m.on === true));
     else if (m?.type === "signal.undo") respond(runtime.undo());
+    else if (m?.type === "signal.preferencesChanged") void runtime.refreshPreferences();
     return false;
   });
 }

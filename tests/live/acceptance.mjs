@@ -10,7 +10,10 @@
  *   - site functions: video playback advances, a link to another video still navigates and is cleaned, more comments
  *     load on scroll, turning Signal off restores the page at once
  *
- *   npm run build:extension && node tests/live/acceptance.mjs youtube [url ...]
+ * It starts Signal's instance (`feltkit dev`, temporary state), builds the extension against it, and signs in as the
+ * dev user in each fresh profile; Signal is switched on or off through the instance, as the popup does.
+ *
+ *   node tests/live/acceptance.mjs youtube [url ...]
  *   node tests/live/acceptance.mjs reddit [url ...]       (Reddit refuses many datacenter addresses: run it at home)
  *
  * Writes docs/evidence/live/<site>-<time>.json and .txt. It does not assert: live pages change, so it reports.
@@ -18,7 +21,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium, preparedExtension, rmrf, sleep } from "../browser/harness.mjs";
+import { chromium, preparedExtension, rmrf, sleep, startInstance } from "../browser/harness.mjs";
 
 const site = process.argv[2] ?? "youtube";
 const DEFAULTS = {
@@ -36,7 +39,9 @@ const DEFAULTS = {
   ],
 };
 const urls = process.argv.slice(3).length ? process.argv.slice(3) : DEFAULTS[site];
-const extension = preparedExtension();
+const instance = await startInstance();
+const build = instance.build();
+const extension = preparedExtension(build);
 // One file per run, so a later run (or one the site refused) never replaces an earlier one's evidence.
 const out = new URL(`../../docs/evidence/live/${site}-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}`, import.meta.url).pathname;
 mkdirSync(new URL("../../docs/evidence/live/", import.meta.url).pathname, { recursive: true });
@@ -52,14 +57,30 @@ async function open(signalOn) {
   let [worker] = context.serviceWorkers();
   if (!worker) worker = await context.waitForEvent("serviceworker", { timeout: 15000 });
   for (let i = 0; i < 50 && !(await worker.evaluate(() => chrome.scripting.getRegisteredContentScripts())).length; i++) await sleep(100);
-  if (!signalOn) {
-    await worker.evaluate(async () => {
-      const r = await chrome.storage.local.get(["signal.preferences"]);
-      await chrome.storage.local.set({ "signal.preferences": { ...(r["signal.preferences"] ?? {}), enabled: false } });
-      await chrome.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: ["ads", "trackers"] });
-    });
-  }
-  return { context, worker, close: async () => (await context.close(), rmrf(profile)) };
+  // Sign in: the popup signs in as the dev user on first open.
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${new URL(worker.url()).host}/popup.html`);
+  const session = () => worker.evaluate(() => chrome.storage.local.get(["feltkit.extension.session"]).then((r) => r["feltkit.extension.session"] ?? null));
+  for (let i = 0; i < 100 && !(await session()); i++) await sleep(150);
+  await popup.close();
+  const token = await session();
+  if (!token) throw new Error("the extension did not sign in to the instance");
+  // Every profile is the same dev user: set Signal on or off for this run, on the instance.
+  const setEnabled = async (enabled) => {
+    const { schema: _s, corrections: _c, ...settings } = await instance.invoke(token, "preferences.get");
+    await instance.invoke(token, "preferences.save", { settings: { ...settings, enabled } });
+  };
+  await setEnabled(signalOn);
+  if (!signalOn) await worker.evaluate(() => chrome.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: ["ads", "trackers"] }));
+  /** As the popup does: change it on the instance, then tell the tab. */
+  const toggle = async (page, enabled) => {
+    await setEnabled(enabled);
+    await worker.evaluate(async (url) => {
+      const [tab] = await chrome.tabs.query({ url });
+      if (tab) await chrome.tabs.sendMessage(tab.id, { type: "signal.preferencesChanged" }).catch(() => undefined);
+    }, page.url());
+  };
+  return { context, worker, toggle, close: async () => (await context.close(), rmrf(profile)) };
 }
 
 const status = (b, page) =>
@@ -157,16 +178,10 @@ async function visit(url, signalOn) {
       r.removedAds = await removedAds(page);
       // Off: everything back, at once.
       const t = Date.now();
-      await b.worker.evaluate(async () => {
-        const x = await chrome.storage.local.get(["signal.preferences"]);
-        await chrome.storage.local.set({ "signal.preferences": { ...x["signal.preferences"], enabled: false } });
-      });
+      await b.toggle(page, false);
       await page.waitForFunction(() => !document.querySelector("[data-signal-t]"), null, { timeout: 5000 }).catch(() => undefined);
       r.offRestoreMs = (await page.evaluate(() => !document.querySelector("[data-signal-t]"))) ? Date.now() - t : "not restored in 5 s";
-      await b.worker.evaluate(async () => {
-        const x = await chrome.storage.local.get(["signal.preferences"]);
-        await chrome.storage.local.set({ "signal.preferences": { ...x["signal.preferences"], enabled: true } });
-      });
+      await b.toggle(page, true);
       await sleep(1500);
       // Navigation inside the site: follow a link to another video or thread, and check it is cleaned too.
       const link = await page.evaluate(() => {
@@ -208,6 +223,8 @@ for (const url of urls) {
   console.error(`${url}: on ${on.http ?? on.error}, off ${off.http ?? off.error}`);
 }
 rmrf(extension);
+rmrf(build);
+await instance.stop();
 
 writeFileSync(`${out}.json`, JSON.stringify({ site, when: new Date().toISOString(), results }, null, 2));
 const lines = [`Signal live acceptance, ${site}, ${new Date().toISOString()}`, ""];
